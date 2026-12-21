@@ -25,6 +25,8 @@ export type Project = {
   screens?: Screen[];
   /** A short silent product video, shown on the project page. */
   video?: { src: string; poster: string; label: string };
+  // The strip card's thumbnail on the home page, when it isn't the first screen.
+  cover?: Screen;
   /** A wide capture of the real interface. */
   preview?: {
     src: string;
@@ -44,7 +46,7 @@ function phone(
 ): Screen {
   return {
     src: `/projects/${name}-590.webp`,
-    srcSet: `/projects/${name}-300.webp 300w, /projects/${name}-590.webp 590w`,
+    srcSet: `/projects/${name}-590.webp 590w`,
     caption,
     alt,
     width: 590,
@@ -217,6 +219,24 @@ export const projects: Project[] = [
     id: "github-mcp",
     name: "GitHub MCP",
     tint: "butter",
+    cover: wide("github-mcp-cover", "", ""),
+    screens: [
+      wide(
+        "github-mcp-pinned",
+        "pinned to one commit",
+        "GitHub MCP resolves HEAD to one commit, then reads lines 1 to 7 of app/settings.py at that commit with a link to the exact lines",
+      ),
+      wide(
+        "github-mcp-imports",
+        "imports, mapped",
+        "GitHub MCP's import diagram links three files in a made-up repository to the pydantic module, each import tagged with its line number",
+      ),
+      wide(
+        "github-mcp-migration",
+        "two migration rules",
+        "GitHub MCP flags a deprecated Pydantic validator import and a moved BaseSettings import, next to the repository's listed dependencies",
+      ),
+    ],
     summary: "Tools for an AI assistant to explore a GitHub repository.",
     overview:
       "A read-only MCP server for exploring a GitHub repository from an AI assistant. Files and citations stay tied to one commit.",
@@ -293,6 +313,23 @@ export const projects: Project[] = [
     id: "inkfield",
     name: "Inkfield",
     tint: "peach",
+    screens: [
+      wide(
+        "inkfield-fields",
+        "page to fields",
+        "Inkfield links a made-up invoice to the fields it read: invoice number, invoice date, due date, currency and a total of EUR 168.00",
+      ),
+      wide(
+        "inkfield-checking",
+        "check every field",
+        "Inkfield's review card: reading progress, the EUR 168.00 total, five fields to check, and a dotted underline marking what AI filled in",
+      ),
+      wide(
+        "inkfield-details",
+        "the line items",
+        "Inkfield shows the seller, buyer, two line items and the subtotal and total it read, each with the page it came from",
+      ),
+    ],
     summary:
       "Describe what to pull out of a document, then read it from invoices and PDFs.",
     overview:

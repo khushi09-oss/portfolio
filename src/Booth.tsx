@@ -26,21 +26,24 @@ export function BoothPhotos({
   project,
   night,
   eager = false,
+  compact = false,
 }: {
   project: Project;
   night: boolean;
   eager?: boolean;
+  // The home booth keeps one height: two wide photos, three phone ones.
+  compact?: boolean;
 }) {
   if (project.screens) {
     const landscape = project.screens[0].width > project.screens[0].height;
     return (
-      <div className={`booth-photos ${landscape ? "landscape" : "phones"}`}>
-        {project.screens.slice(0, 3).map((screen, index) => (
+      <div className={`booth-photos ${landscape ? "landscape" : "phones"}`} key={project.id}>
+        {project.screens.slice(0, compact && landscape ? 2 : 3).map((screen, index) => (
           <figure className="photo" key={screen.src} style={{ "--i": index } as CSSProperties}>
             <img
               src={screen.src}
               srcSet={screen.srcSet}
-              sizes={landscape ? "(max-width: 700px) 90vw, 420px" : "(max-width: 700px) 30vw, 220px"}
+              sizes={landscape ? "(max-width: 640px) 82vw, 420px" : "(max-width: 640px) 58vw, 220px"}
               alt={screen.alt}
               width={screen.width}
               height={screen.height}
@@ -95,6 +98,8 @@ export function Booth({
 }) {
   const [selectedId, setSelectedId] = useState(projects[0].id);
   const [count, setCount] = useState<number | null>(null);
+  // The strip just tapped, marked at once while the countdown runs.
+  const [pendingId, setPendingId] = useState<string | null>(null);
   const [flash, setFlash] = useState(0);
   const timers = useRef<number[]>([]);
   const project = projects.find((item) => item.id === selectedId) ?? projects[0];
@@ -102,24 +107,33 @@ export function Booth({
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   function choose(id: string) {
-    if (id === selectedId && count === null) return;
+    if (id === (pendingId ?? selectedId)) return;
     timers.current.forEach(clearTimeout);
     timers.current = [];
     if (reducedMotion()) {
       setCount(null);
+      setPendingId(null);
       setSelectedId(id);
       return;
     }
+    setPendingId(id);
+    // Fetch the new photos during the countdown so they print fully loaded.
+    for (const screen of projects.find((item) => item.id === id)?.screens ?? []) {
+      const image = new Image();
+      image.sizes = screen.width > screen.height ? "(max-width: 640px) 82vw, 420px" : "(max-width: 640px) 58vw, 220px";
+      image.srcset = screen.srcSet;
+    }
     // A short 3-2-1, then the flash reveals the new photos.
     [3, 2, 1].forEach((n, i) =>
-      timers.current.push(window.setTimeout(() => setCount(n), i * 240)),
+      timers.current.push(window.setTimeout(() => setCount(n), i * 190)),
     );
     timers.current.push(
       window.setTimeout(() => {
         setCount(null);
+        setPendingId(null);
         setSelectedId(id);
         setFlash((value) => value + 1);
-      }, 720),
+      }, 570),
     );
   }
 
@@ -129,18 +143,29 @@ export function Booth({
       <section className="booth-home page-width" aria-labelledby="home-title">
         <div className="booth" data-tint={project.tint}>
           <div className="booth-bar">
-            <p className="booth-now">
+            <p className="booth-now" aria-live="polite">
               <Stamp name={decorations[project.tint]} size={22} />
               <strong>{project.name}</strong>
               <span>{project.status}</span>
             </p>
             <span className="countdown" aria-hidden="true">
-              {count ?? <Stamp name="camera" size={30} />}
+              {pendingId && (
+                <svg className="count-ring" viewBox="0 0 36 36" key={pendingId}>
+                  <circle cx="18" cy="18" r="16" pathLength="100" />
+                </svg>
+              )}
+              {count === null ? (
+                <Stamp name="camera" size={30} />
+              ) : (
+                <span className="count-digit" key={count}>
+                  {count}
+                </span>
+              )}
             </span>
           </div>
-          <div className="booth-window" aria-live="polite">
+          <div className="booth-window">
             {flash > 0 && <span className="flash" key={flash} aria-hidden="true" />}
-            <BoothPhotos key={project.id} project={project} night={night} eager />
+            <BoothPhotos key={project.id} project={project} night={night} eager compact />
           </div>
           <div className="strip-rail" role="group" aria-label="Choose a project">
             {projects.map((item) => (
@@ -148,7 +173,7 @@ export function Booth({
                 key={item.id}
                 className="strip-pick"
                 data-tint={item.tint}
-                aria-pressed={item.id === selectedId}
+                aria-pressed={item.id === (pendingId ?? selectedId)}
                 onClick={() => choose(item.id)}
               >
                 <Stamp name={decorations[item.tint]} size={18} />
@@ -199,10 +224,12 @@ export function Booth({
             <li key={item.id} data-tint={item.tint}>
               <a className="strip-card" href={projectHref(item.id)}>
                 <span className="strip-thumbs" aria-hidden="true">
-                  {item.screens && item.screens[0].width > item.screens[0].height ? (
+                  {item.cover || (item.screens && item.screens[0].width > item.screens[0].height) ? (
                     <img
                       className="wide"
-                      src={item.screens[0].srcSet.split(" ")[0]}
+                      src={(item.cover ?? item.screens![0]).src}
+                      srcSet={(item.cover ?? item.screens![0]).srcSet}
+                      sizes="(max-width: 640px) 86vw, 360px"
                       alt=""
                       width="480"
                       height="300"
@@ -211,12 +238,14 @@ export function Booth({
                     />
                   ) : item.screens ? (
                     item.screens.slice(0, 2).map((screen) => (
-                      <img key={screen.src} src={screen.srcSet.split(" ")[0]} alt="" width="150" height="300" loading="lazy" decoding="async" />
+                      <img key={screen.src} src={screen.src} srcSet={screen.srcSet} sizes="(max-width: 640px) 38vw, 160px" alt="" width="150" height="300" loading="lazy" decoding="async" />
                     ))
                   ) : item.preview ? (
                     <img
                       className="wide"
-                      src={item.preview.srcSet?.split(" ")[0] ?? item.preview.src}
+                      src={item.preview.src}
+                      srcSet={item.preview.srcSet}
+                      sizes="(max-width: 640px) 86vw, 360px"
                       alt=""
                       width="480"
                       height="300"

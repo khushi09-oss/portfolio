@@ -6,6 +6,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import { parseRoute, routeHref, routeKey } from "./routes";
 import { pageMetadata } from "./page-metadata";
 
@@ -162,12 +163,18 @@ export function usePortfolioNavigation(initialUrl?: string) {
     remember(href, anchor?.id || undefined);
     returning.current = anchor?.hasAttribute("data-return") || false;
     event.preventDefault();
-    history.pushState(
-      { portfolioReturns: [...positions.current.values()].slice(-50) },
-      "",
-      routeHref(parseRoute(href)),
-    );
-    window.dispatchEvent(new PopStateEvent("popstate"));
+    const go = () => {
+      history.pushState(
+        { portfolioReturns: [...positions.current.values()].slice(-50) },
+        "",
+        routeHref(parseRoute(href)),
+      );
+      // Render synchronously so a view transition captures the new page.
+      flushSync(() => window.dispatchEvent(new PopStateEvent("popstate")));
+    };
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (document.startViewTransition && !calm) document.startViewTransition(go);
+    else go();
   }
   function discover(id: string) {
     setState((previous) => ({
