@@ -37,6 +37,5 @@ export default defineConfig(({ mode }) => {
       ),
     },
     test: { include: ["src/**/*.test.ts"] },
-    build: { chunkSizeWarningLimit: 650 },
   };
 });

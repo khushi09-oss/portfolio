@@ -1,24 +1,18 @@
 import { projects, type Project } from "./data";
 
 export type Route =
-  | { name: "home"; page: number; intro: boolean }
+  | { name: "home" }
+  // Old notebook links (/work/<id>) still open the matching project.
   | { name: "work"; project: Project }
-  | { name: "project"; project: Project; fromGallery: boolean; page: number }
-  | { name: "lab"; fromProject?: string; fromGallery: boolean; page: number }
+  | { name: "project"; project: Project }
   | { name: "about" | "contact" | "not-found" };
 
-export function homeHref(page = 0) {
-  return page > 0 ? `/?page=${page + 1}` : "/";
-}
-export function projectHref(id: string, gallery?: { page: number }) {
-  return `/project/${encodeURIComponent(id)}${gallery ? `?from=gallery&page=${gallery.page + 1}` : ""}`;
-}
-export function labHref(id: string, gallery?: { page: number }) {
-  return `/lab?from=${encodeURIComponent(id)}${gallery ? `&gallery=1&page=${gallery.page + 1}` : ""}`;
+export function projectHref(id: string) {
+  return `/project/${encodeURIComponent(id)}`;
 }
 
 export function parseRoute(hash: string): Route {
-  const [path, query] = hash
+  const [path] = hash
     .replace(/^(#|\/)/, "")
     .replace(/\/(?=\?|$)/, "")
     .split("?");
@@ -30,57 +24,26 @@ export function parseRoute(hash: string): Route {
   } catch {
     return { name: "not-found" };
   }
-  const params = new URLSearchParams(query);
-  const requested = Number(params.get("page") || "1");
-  const page =
-    Number.isSafeInteger(requested) && requested > 0 ? requested - 1 : 0;
   if (name === "work" || name === "project") {
-    const project = projects.find((item) => item.id === (id || "recollia"));
+    const project = projects.find((item) => item.id === (id || projects[0].id));
     if (!project || (name === "project" && !id)) return { name: "not-found" };
-    return name === "work"
-      ? { name, project }
-      : { name, project, page, fromGallery: params.get("from") === "gallery" };
+    return { name, project };
   }
   if (id) return { name: "not-found" };
-  if (!name || name === "home")
-    return { name: "home", page, intro: params.get("intro") === "1" };
-  if (name === "lab")
-    return {
-      name,
-      fromProject: projects.find((item) => item.id === params.get("from"))?.id,
-      fromGallery: params.get("gallery") === "1",
-      page,
-    };
+  // The Lab was retired; its old links land on the booth.
+  if (!name || name === "home" || name === "projects" || name === "lab")
+    return { name: "home" };
   if (name === "about" || name === "contact") return { name };
   return { name: "not-found" };
 }
 
 export function routeKey(route: Route) {
-  if (route.name === "home")
-    return `home:${route.page}:${route.intro ? "intro" : "gallery"}`;
-  if (route.name === "work") return `work:${route.project.id}`;
-  if (route.name === "project")
-    return `project:${route.project.id}:${route.fromGallery ? route.page : "work"}`;
-  if (route.name === "lab")
-    return `lab:${route.fromProject || ""}:${route.fromGallery ? route.page : "work"}`;
+  if ("project" in route) return `project:${route.project.id}`;
   return route.name;
 }
 
 export function routeHref(route: Route) {
-  if (route.name === "home")
-    return `${homeHref(route.page)}${route.intro ? `${route.page ? "&" : "?"}intro=1` : ""}`;
-  if (route.name === "work") return `/work/${route.project.id}`;
-  if (route.name === "project")
-    return projectHref(
-      route.project.id,
-      route.fromGallery ? { page: route.page } : undefined,
-    );
-  if (route.name === "lab")
-    return route.fromProject
-      ? labHref(
-          route.fromProject,
-          route.fromGallery ? { page: route.page } : undefined,
-        )
-      : "/lab";
+  if (route.name === "home") return "/";
+  if ("project" in route) return projectHref(route.project.id);
   return route.name === "not-found" ? "/404" : `/${route.name}`;
 }

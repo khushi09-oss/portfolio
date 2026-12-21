@@ -1,7 +1,15 @@
+export type Screen = {
+  src: string;
+  srcSet: string;
+  alt: string;
+  caption: string;
+  width: number;
+  height: number;
+};
+
 export type Project = {
   id: string;
   name: string;
-  category: string;
   summary: string;
   overview: string;
   contribution: string;
@@ -12,6 +20,12 @@ export type Project = {
   link?: string;
   demo?: string;
   status: string;
+  tint: "pink" | "lilac" | "mint" | "butter" | "sky" | "peach";
+  /** Captures of the real app, shown as booth photos (phone or wide). */
+  screens?: Screen[];
+  // The strip card's thumbnail on the home page, when it isn't the first screen.
+  cover?: Screen;
+  /** A wide capture of the real interface. */
   preview?: {
     src: string;
     nightSrc?: string;
@@ -22,173 +36,146 @@ export type Project = {
   };
 };
 
+function phone(
+  name: string,
+  caption: string,
+  alt: string,
+  height: number,
+): Screen {
+  return {
+    src: `/projects/${name}-590.webp`,
+    srcSet: `/projects/${name}-590.webp 590w`,
+    caption,
+    alt,
+    width: 590,
+    height,
+  };
+}
+
+function wide(name: string, caption: string, alt: string): Screen {
+  return {
+    src: `/projects/${name}-1280.webp`,
+    srcSet: `/projects/${name}-640.webp 640w, /projects/${name}-1280.webp 1280w`,
+    caption,
+    alt,
+    width: 1280,
+    height: 800,
+  };
+}
+
 export const projects: Project[] = [
   {
-    id: "recollia",
-    name: "Recollia AI Tutor",
-    category: "PRODUCTION / RAG",
-    summary: "The AI Tutor I built for medical exam prep at Recollia.",
-    overview:
-      "An AI tutor for medical students preparing for exams. It answers questions using licensed medical material, with citations and voice support.",
-    contribution:
-      "I led the tutor across retrieval, citation checks, voice and safety. I also handled releases, built study features and worked on the AWS migration.",
-    role: "Machine Learning Engineer · May–October 2026",
-    stack: ["Python", "pgvector", "React", "AWS"],
-    status: "Employer work",
-    sections: [
-      {
-        title: "A citation needs to support the answer",
-        body: "A relevant passage is only the start. A cited source has to be one the system actually retrieved, and it has to support the claim being made. I treated those as two separate checks in the tutor.",
-      },
-      {
-        title: "Retrieval and source checks",
-        body: "I combined BGE-M3 dense retrieval and BM25 keyword search using reciprocal rank fusion, with the licensed corpus in PostgreSQL/pgvector. One checker rejects sources outside the retrieved set. A second checks whether a source supports the answer’s claim.",
-      },
-      {
-        title: "Beyond the text response",
-        body: "I built the voice path with streaming speech and a multi-model gateway with fallbacks, and integrated Sarvam speech services and Eka Care tools. My work also covered timed exams, spaced reviews, a Weakness Map, adaptive planning and offline packs.",
-      },
-      {
-        title: "Evaluation and releases",
-        body: "I used retrieval and answer evaluation, automated tests, red-team rounds and physician review to work through quality and safety issues. I also handled releases and hotfixes through GitHub Actions and worked on moving production from Supabase to AWS.",
-      },
-    ],
-    lesson:
-      "I added separate checks for whether a cited source was retrieved and whether it supported the answer. Finding a relevant passage wasn’t enough on its own.",
-  },
-  {
-    id: "github-mcp",
-    name: "GitHub MCP",
-    category: "DEVELOPER TOOL / MCP",
-    summary: "Tools for an AI assistant to explore a GitHub repository.",
-    overview:
-      "A read-only MCP server for exploring a GitHub repository from an AI assistant. Files and citations stay tied to one commit.",
-    contribution:
-      "I built the Python tools for browsing files, inspecting imports and generating architecture diagrams.",
-    role: "Personal project",
-    stack: ["Python", "MCP", "Source analysis"],
-    status: "Open source",
-    link: "https://github.com/khushi09-oss/github-mcp",
-    sections: [
-      {
-        title: "One explanation, one version of the code",
-        body: "An assistant can read several files while explaining a repository. If those reads come from different commits, the explanation can connect code that never existed together. I resolve the revision first and keep subsequent reads tied to it.",
-      },
-      {
-        title: "Tools for following the code",
-        body: "I built Python tools for browsing repository files, inspecting imports and generating architecture diagrams. The server is read-only and runs locally through an MCP-compatible AI client; the client supplies the assistant, while the server supplies repository context.",
-      },
-      {
-        title: "From a file to a claim",
-        body: "Keeping a file and commit together makes the source easier to check. The source-check exercise on this site lets you try that reasoning: match the retrieved filename and revision, then decide what the code supports.",
-      },
-    ],
-    lesson:
-      "I pin file reads to one commit so the assistant works from a consistent version of the repository, even when an explanation uses several files.",
-  },
-  {
-    id: "kiranaledger",
-    name: "KiranaLedger",
-    category: "HACKATHON / DOCUMENT AI",
-    summary: "Photograph a supplier bill and check it before filing it.",
-    overview:
-      "A bill-checking tool for shop owners. A photo becomes structured rows so duplicates and price changes can be flagged.",
-    contribution:
-      "I built direct-to-S3 uploads, Textract extraction and normalisation, plus arithmetic checks on the extracted rows.",
-    role: "Ingestion and extraction · team project",
-    stack: ["S3", "Textract", "DynamoDB"],
-    status: "Hackathon project",
-    link: "https://github.com/khushi09-oss/kiranaledger",
-    sections: [
-      {
-        title: "The numbers can look right and still be wrong",
-        body: "Textract can be confident about a price that does not add up with the rest of a bill row. That makes the confidence score a poor final check for a shop owner who needs to trust the extracted numbers.",
-      },
-      {
-        title: "My part of the pipeline",
-        body: "I built the ingestion side of the team project: direct photo uploads to S3, extraction with Textract and normalisation into structured rows. This gives the rest of the bill-checking flow usable data rather than an image or raw OCR text.",
-      },
-      {
-        title: "Checking the arithmetic",
-        body: "I added a check against each row’s arithmetic after normalisation. It catches inconsistent prices even when the OCR confidence is high, before the extracted bill moves further through the workflow.",
-      },
-    ],
-    lesson:
-      "I checked each row’s arithmetic because the OCR confidence score didn’t tell us whether the numbers added up.",
-  },
-  {
-    id: "reforge",
-    name: "Reforge",
-    category: "MLOPS / MODEL LIFECYCLE",
+    id: "journal-corner",
+    name: "Journal Corner",
+    tint: "pink",
     summary:
-      "An MLOps pipeline that checks for data drift and retrains a fraud model.",
+      "A daily journal for your phone’s home screen: one question a day, and every entry lights a star.",
     overview:
-      "A team-built pipeline for checking drift, retraining and evaluating a fraud model.",
+      "A small daily journal you add to your phone’s home screen. Each day it asks one question, and every day you write lights a star in that month’s sky.",
     contribution:
-      "I worked on the model, preprocessing and drift detection. I also added model storage and a helper to test the detector with injected drift.",
-    role: "ML pipeline contribution · team project",
-    stack: ["Python", "Temporal", "MinIO"],
-    status: "Team project",
+      "I designed and built it: the app, nine journal themes, offline support, daily push reminders, and optional accounts with end-to-end encrypted sync.",
+    role: "Personal product",
+    stack: ["JavaScript", "Service worker", "Cloudflare Workers", "D1"],
+    status: "Live app",
+    demo: "https://journalcorner.me",
+    screens: [
+      phone(
+        "journal-corner-today",
+        "today’s question",
+        "Journal Corner's Today screen in the pink notebook theme: the day's question, a handwritten entry and a Save button. Demo data.",
+        1200,
+      ),
+      phone(
+        "journal-corner-stars",
+        "a month of stars",
+        "Journal Corner's Stars screen: a December calendar drawn as a night sky, with a star for each day written. Demo data.",
+        1200,
+      ),
+      phone(
+        "journal-corner-garden",
+        "garden theme",
+        "Journal Corner's Today screen in the green garden theme. Demo data.",
+        1200,
+      ),
+    ],
     sections: [
       {
-        title: "Making a change in the data testable",
-        body: "A drift detector needs a way to be checked before a real distribution change arrives. I wanted a known change in the input so we could exercise the detection path on purpose.",
+        title: "Entries stay on the phone",
+        body: "Entries and photos are kept on the person’s device. The server stores only what it needs to send a reminder: the browser’s push address, the chosen time and the time zone.",
       },
       {
-        title: "The ML work I owned",
-        body: "I preprocessed the PaySim fraud dataset, trained an Isolation Forest anomaly model, added model storage in MinIO and built KS-test drift detection. Those components sit inside the team’s larger Temporal pipeline for retraining, evaluation and deployment.",
+        title: "Reminders that keep time",
+        body: "A Cloudflare Worker checks every minute for reminders that are due and sends them with Web Push. Tests cover reminder times across time zones and clock changes, sending each one once, and spreading a busy minute over the next ones.",
       },
       {
-        title: "Injecting drift",
-        body: "I built a helper that changes the input data so the detector can be tested against a known disturbance. That gives the team a concrete way to try the drift path instead of waiting for live data to change.",
+        title: "Sync without reading the journal",
+        body: "Accounts are off by default. Where they’re on, a signed-in person’s journal follows them between devices, end-to-end encrypted. The key lives in their own Google Drive and on their devices.",
       },
     ],
     lesson:
-      "I used injected drift to test the detection path with a known change in the data, rather than waiting for one to happen.",
+      "I kept entries on the device and gave the server only what reminders need, so writing never depends on trusting a server with the journal.",
   },
   {
-    id: "galilearn",
-    name: "Galilearn",
-    preview: {
-      src: "/projects/galilearn-prototype.jpg",
-      srcSet:
-        "/projects/galilearn-prototype-480.webp 480w, /projects/galilearn-prototype-960.webp 960w, /projects/galilearn-prototype-1440.webp 1440w",
-      alt: "Galilearn's coded design prototype, with illustrated watercolor planets and its learning interface",
-      note: "Design prototype · In development",
-    },
-    category: "LEARNING PRODUCT",
-    summary: "An ML study app built around a map of connected concepts.",
+    id: "hapaxy",
+    name: "hapaxy",
+    tint: "lilac",
+    summary:
+      "Small communities and ten quick questions a day. The rarer your answer, the better the stamp.",
     overview:
-      "An ML study app in development. Concepts form a map of planets, connected to lessons, quizzes and spaced reviews.",
+      "Small communities where people who love the same thing ask each other questions, plus ten quick questions a day for everyone. The rarer your answer, the better the stamp.",
     contribution:
-      "I’m building the interface and backend, including concept ordering and server-side grading.",
-    role: "Personal product · Cosmic Study Buddy",
-    stack: ["React", "TypeScript", "Workers", "D1"],
-    status: "In development",
+      "I designed and built the whole app: answer matching and scoring, guest play and sign-in, communities, reports, and the Node server on AWS Amplify with Postgres.",
+    role: "Personal product",
+    stack: ["JavaScript", "Node", "PostgreSQL", "AWS Amplify"],
+    status: "Live app",
+    demo: "https://hapaxy.amplify.app",
+    screens: [
+      phone(
+        "hapaxy-question",
+        "today’s question",
+        "hapaxy's question screen: 'Name an animal that would be terrible at keeping secrets', with the answer quokka typed in. Demo data.",
+        1122,
+      ),
+      phone(
+        "hapaxy-reveal",
+        "the reveal",
+        "hapaxy's reveal screen: the answer Quokka marked Singular, plus 150 points, with a stamp. Demo data.",
+        1122,
+      ),
+      phone(
+        "hapaxy-stamp",
+        "a rare answer",
+        "hapaxy's stamp moment on a red burst: 'almost nobody would say quokka'. Demo data.",
+        1122,
+      ),
+      phone(
+        "hapaxy-home",
+        "home",
+        "hapaxy's home screen with a streak tracker, the day's question and the person's communities. Demo data.",
+        1122,
+      ),
+    ],
     sections: [
       {
-        title: "Seeing what to learn first",
-        body: "ML topics depend on one another, but a list of lessons can hide those connections. I’m using a map of planets to make the concept order visible and connect each topic to its lessons, quizzes and spaced reviews.",
+        title: "Answers are checked on the server",
+        body: "The answer lists stay on the server, so they can’t be looked up in the page. The server matches answers, suggests a spelling only when that spelling is itself a valid answer, and refuses gibberish.",
       },
       {
-        title: "The interface and the learning backend",
-        body: "I’m building the interface in React and TypeScript, with Cloudflare Workers and D1 behind the learning app. The map is meant to be useful navigation: a way to choose a topic and understand where it fits.",
+        title: "Limits that hold when everyone taps at once",
+        body: "Saves wait in one line behind a Postgres advisory lock, so limits like ten questions a day hold under load. I tried letting saves clash and retry first: on a busy computer, 10 of 30 new guests got an error.",
       },
       {
-        title: "Grading stays on the server",
-        body: "The browser sends the learner’s answer and displays the result. Answer keys and grading stay on the server so changing browser state is not enough to award progress.",
-      },
-      {
-        title: "Still in development",
-        body: "The preview comes from my coded design prototype. I’m continuing to build the learning product around the concept map, lessons and review flow.",
+        title: "Guests first",
+        body: "Anyone can answer straight away as a guest. After the first stamp, hapaxy offers to sign in to keep it; signing in turns the guest into an account, or moves the answers to the account that person already has.",
       },
     ],
     lesson:
-      "I kept grading on the server so scores come from the answer key, rather than browser state.",
+      "I serialised saves with a Postgres lock after the retry approach failed for a third of new guests under load.",
   },
   {
     id: "tiny-town",
     name: "Tiny Town",
+    tint: "mint",
     preview: {
       src: "/projects/tiny-town-day.png",
       nightSrc: "/projects/tiny-town-night.png",
@@ -197,9 +184,8 @@ export const projects: Project[] = [
       nightSrcSet:
         "/projects/tiny-town-night-480.webp 480w, /projects/tiny-town-night-960.webp 960w, /projects/tiny-town-night-1440.webp 1440w",
       alt: "Tiny Town's pixel village with thirty residents, cottages, and replay controls",
-      note: "Demo replay · Mock decisions",
+      note: "Demo replay · mock decisions",
     },
-    category: "EXPERIMENT / PIXEL WORLDS",
     summary: "A pixel town where 30 residents follow their own routines.",
     overview:
       "A pixel-world simulation of 30 residents. The public demo replays a day of routines with mock decisions.",
@@ -227,27 +213,141 @@ export const projects: Project[] = [
     lesson:
       "I separated the simulation from the replay so people can explore the same day without running the simulation again.",
   },
-];
-
-export const iterations = [
   {
-    label: "The question",
-    title: "Where did this answer come from?",
-    body: "An assistant reads a file to answer a repository question. This example follows the source from retrieval to the final answer.",
+    id: "github-mcp",
+    name: "GitHub MCP",
+    tint: "butter",
+    cover: wide("github-mcp-cover", "", ""),
+    screens: [
+      wide(
+        "github-mcp-pinned",
+        "pinned to one commit",
+        "GitHub MCP resolves HEAD to one commit, then reads lines 1 to 7 of app/settings.py at that commit with a link to the exact lines",
+      ),
+      wide(
+        "github-mcp-imports",
+        "imports, mapped",
+        "GitHub MCP's import diagram links three files in a made-up repository to the pydantic module, each import tagged with its line number",
+      ),
+      wide(
+        "github-mcp-migration",
+        "two migration rules",
+        "GitHub MCP flags a deprecated Pydantic validator import and a moved BaseSettings import, next to the repository's listed dependencies",
+      ),
+    ],
+    summary: "Tools for an AI assistant to explore a GitHub repository.",
+    overview:
+      "A read-only MCP server for exploring a GitHub repository from an AI assistant. Files and citations stay tied to one commit.",
+    contribution:
+      "I built the Python tools for browsing files, inspecting imports and generating architecture diagrams.",
+    role: "Personal project",
+    stack: ["Python", "MCP", "Source analysis"],
+    status: "Open source",
+    link: "https://github.com/khushi09-oss/github-mcp",
+    sections: [
+      {
+        title: "One explanation, one version of the code",
+        body: "An assistant can read several files while explaining a repository. If those reads come from different commits, the explanation can connect code that never existed together. I resolve the revision first and keep subsequent reads tied to it.",
+      },
+      {
+        title: "Tools for following the code",
+        body: "I built Python tools for browsing repository files, inspecting imports and generating architecture diagrams. The server is read-only and runs locally through an MCP-compatible AI client; the client supplies the assistant, while the server supplies repository context.",
+      },
+      {
+        title: "From a file to a claim",
+        body: "Keeping a file and commit together makes the source easier to check: the filename and revision show exactly which code an explanation came from.",
+      },
+    ],
+    lesson:
+      "I pin file reads to one commit so the assistant works from a consistent version of the repository, even when an explanation uses several files.",
   },
   {
-    label: "The catch",
-    title: "A source can belong to the wrong revision.",
-    body: "A file can change between reads. If the assistant mixes versions, its explanation may refer to code that no longer fits together.",
+    id: "galilearn",
+    name: "GaliLearn",
+    tint: "sky",
+    screens: [
+      wide(
+        "galilearn-welcome",
+        "the welcome",
+        "GaliLearn's welcome page: “Understand machine learning, one idea at a time.” above a Start learning button, on a starfield with painted planets",
+      ),
+      wide(
+        "galilearn-lesson",
+        "lesson one",
+        "GaliLearn's first lesson card asks how many minutes a new 7 km ride will take, then shows that a line through past trips is a model and the guess was a prediction",
+      ),
+    ],
+    summary: "An ML study app built around a map of connected concepts.",
+    overview:
+      "An ML study app in development. Concepts form a map of planets, connected to lessons, quizzes and spaced reviews.",
+    contribution:
+      "I’m building the interface and backend, including concept ordering and server-side grading.",
+    role: "Personal product",
+    stack: ["React", "TypeScript", "Workers", "D1"],
+    status: "In development",
+    sections: [
+      {
+        title: "Seeing what to learn first",
+        body: "ML topics depend on one another, but a list of lessons can hide those connections. I’m using a map of planets to make the concept order visible and connect each topic to its lessons, quizzes and spaced reviews.",
+      },
+      {
+        title: "The interface and the learning backend",
+        body: "I’m building the interface in React and TypeScript, with Cloudflare Workers and D1 behind the learning app. The map is meant to be useful navigation: a way to choose a topic and understand where it fits.",
+      },
+      {
+        title: "Grading stays on the server",
+        body: "The browser sends the learner’s answer and displays the result. Answer keys and grading stay on the server so changing browser state is not enough to award progress.",
+      },
+    ],
+    lesson:
+      "I kept grading on the server so scores come from the answer key, rather than browser state.",
   },
   {
-    label: "The decision",
-    title: "Pin the evidence to one commit.",
-    body: "I resolve the commit first and use it for each file read. Try matching the retrieved file and its revision in the source check.",
-  },
-  {
-    label: "The result",
-    title: "An answer with a traceable source.",
-    body: "The answer can point back to the file and commit it used. That is the same approach I used in the GitHub MCP server.",
+    id: "inkfield",
+    name: "Inkfield",
+    tint: "peach",
+    screens: [
+      wide(
+        "inkfield-fields",
+        "page to fields",
+        "Inkfield links a made-up invoice to the fields it read: invoice number, invoice date, due date, currency and a total of EUR 168.00",
+      ),
+      wide(
+        "inkfield-checking",
+        "check every field",
+        "Inkfield's review card: reading progress, the EUR 168.00 total, five fields to check, and a dotted underline marking what AI filled in",
+      ),
+      wide(
+        "inkfield-details",
+        "the line items",
+        "Inkfield shows the seller, buyer, two line items and the subtotal and total it read, each with the page it came from",
+      ),
+    ],
+    summary:
+      "Describe what to pull out of a document, then read it from invoices and PDFs.",
+    overview:
+      "A schema-driven document extraction platform, at an early stage. You describe what to extract as a schema, upload documents, and a background worker reads digital PDFs and fills the fields.",
+    contribution:
+      "I’m building the API, the worker and the web page: versioned schemas, uploads, PDF text reading, rule-based invoice fields and an optional Gemini fallback.",
+    role: "Personal project",
+    stack: ["Python", "FastAPI", "PostgreSQL", "React"],
+    status: "Open source · early",
+    link: "https://github.com/khushi09-oss/inkfield",
+    sections: [
+      {
+        title: "One tool for many kinds of document",
+        body: "Tools built for one document type don’t carry over to the next. In Inkfield the schema says what to extract, so the same pipeline can serve invoices, receipts or forms.",
+      },
+      {
+        title: "Rules first, a model only when asked",
+        body: "Simple rules find invoice fields in digital PDFs. Gemini is off by default and fills only the fields the rules missed, when you press a button, on made-up documents.",
+      },
+      {
+        title: "Still early",
+        body: "OCR for scans and photos, and correcting line items, aren’t built yet. There’s no login, so it runs on your own computer with made-up documents.",
+      },
+    ],
+    lesson:
+      "Rules fill fields first; a language model is called only for what they miss, and only when someone asks.",
   },
 ];

@@ -7,7 +7,6 @@ export function pageMetadata(href: string) {
   if (project) name = project.name;
   else if (route.name === "about") name = "About Khushi";
   else if (route.name === "contact") name = "Get in touch";
-  else if (route.name === "lab") name = "Try a source check";
   else if (route.name === "not-found") name = "Page not found";
   return {
     title: route.name === "home" ? name : `${name} | Khushi Sahni`,

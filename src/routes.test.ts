@@ -1,47 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { parseRoute, projectHref } from "./routes";
+import { parseRoute, projectHref, routeHref } from "./routes";
 
 describe("portfolio routes", () => {
-  it("keeps old links and represents gallery origins and pages", () => {
-    expect(parseRoute("")).toMatchObject({ name: "home", page: 0 });
-    expect(parseRoute("#home?page=3")).toMatchObject({ name: "home", page: 2 });
+  it("sends old gallery, notebook and work links to the booth or the project", () => {
+    expect(parseRoute("")).toMatchObject({ name: "home" });
+    expect(parseRoute("/projects")).toMatchObject({ name: "home" });
     expect(parseRoute("#work/tiny-town")).toMatchObject({
       name: "work",
       project: { id: "tiny-town" },
     });
-    expect(parseRoute(projectHref("tiny-town", { page: 2 }))).toMatchObject({
+    expect(routeHref(parseRoute("/work/hapaxy"))).toBe("/project/hapaxy");
+    expect(parseRoute(projectHref("journal-corner"))).toMatchObject({
       name: "project",
-      fromGallery: true,
-      page: 2,
-      project: { id: "tiny-town" },
+      project: { id: "journal-corner" },
     });
   });
-  it("keeps lab origins internal and rejects unknown destinations", () => {
-    expect(parseRoute("#lab?from=github-mcp")).toMatchObject({
-      name: "lab",
-      fromProject: "github-mcp",
-    });
-    expect(parseRoute("#lab?from=https://example.com")).toMatchObject({
-      name: "lab",
-      fromProject: undefined,
-    });
+  it("sends retired lab links home and rejects unknown destinations", () => {
+    expect(parseRoute("/lab")).toMatchObject({ name: "home" });
+    expect(routeHref(parseRoute("#lab?from=github-mcp"))).toBe("/");
     for (const hash of [
       "#project/missing",
-      "#project/recollia/other",
+      "#project/recollia",
+      "#project/tiny-town/other",
       "#contact/extra",
       "#home//extra",
     ])
       expect(parseRoute(hash).name).toBe("not-found");
-    for (const value of [
-      "-1",
-      "NaN",
-      "Infinity",
-      "1.5",
-      "999999999999999999999999999",
-    ])
-      expect(parseRoute(`#home?page=${value}`)).toMatchObject({
-        name: "home",
-        page: 0,
-      });
   });
 });

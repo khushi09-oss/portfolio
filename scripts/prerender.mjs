@@ -42,6 +42,7 @@ try {
     "/",
     "/about",
     "/contact",
+    // The retired Lab URL keeps a static page that points back to the booth.
     "/lab",
     "/404",
     ...projects.flatMap((p) => [`/work/${p.id}`, `/project/${p.id}`]),
