@@ -46,7 +46,7 @@ export default function Machine({
   return (
     <div className={`machine ${compact ? "compact" : ""}`}>
       <div className="machine-caption">
-        <span className="eyebrow">THE EVIDENCE ENGINE</span>
+        <span className="eyebrow">The evidence engine</span>
         <span className="live-indicator">Interactive illustration</span>
       </div>
       <div

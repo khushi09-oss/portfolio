@@ -28,7 +28,6 @@ export class LoadBoundary extends Component<
         id={this.props.panel ? undefined : "main"}
         className={this.props.panel ? "hand-panel" : "page-width missing-page"}
       >
-        <p className="eyebrow">CONNECTION INTERRUPTED</p>
         <Heading ref={this.heading} tabIndex={-1}>
           {this.props.panel
             ? "Hand controls couldn't open."
@@ -43,7 +42,7 @@ export class LoadBoundary extends Component<
             Continue without gestures
           </button>
         ) : (
-          <a className="inline-link" href="/work/recollia">
+          <a className="inline-link" href="/">
             Explore my work
           </a>
         )}

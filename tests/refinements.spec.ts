@@ -33,7 +33,7 @@ test("phone lab controls keep readable labels and comfortable targets", async ({
     name: "Hand controls",
     exact: true,
   });
-  await expect(hands).toHaveCSS("font-size", "12px");
+  await expect(hands).toHaveCSS("font-size", "15px");
   const controls = page.locator(".machine-controls button");
   await expect(controls).toHaveCount(4);
   expect(

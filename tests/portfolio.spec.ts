@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 test("project previews show real interfaces and Tiny Town follows the selected theme", async ({
   page,
 }) => {
-  await page.goto("/work/tiny-town");
+  await page.goto("/project/tiny-town");
   const town = page.getByRole("img", { name: /Tiny Town's pixel village/ });
   await expect(town).toBeVisible();
   await expect
@@ -19,14 +19,10 @@ test("project previews show real interfaces and Tiny Town follows the selected t
     .toBe(true);
   await page.getByRole("button", { name: "Switch to night mode" }).click();
   await expect(town).toHaveAttribute("src", "/projects/tiny-town-night.png");
-  await page.getByRole("link", { name: "Open the full project" }).click();
-  await expect(
-    page.getByRole("img", { name: /Tiny Town's pixel village/ }),
-  ).toBeVisible();
-  await page.getByRole("link", { name: "Back to notebook" }).click();
-  await page.getByRole("link", { name: "Galilearn", exact: true }).click();
-  const galilearn = page.getByRole("img", {
-    name: /Galilearn's coded design prototype/,
+  await page.getByRole("link", { name: "Back to the booth" }).click();
+  await page.getByRole("button", { name: /GaliLearn/ }).click();
+  const galilearn = page.locator(".booth-window").getByRole("img", {
+    name: /GaliLearn's welcome page/,
   });
   await expect(galilearn).toBeVisible();
   await expect
@@ -47,19 +43,15 @@ test("portfolio content, contact links, and shareable project page", async ({
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Let me show",
-  );
-  await page.getByRole("link", { name: "Explore my work" }).click();
-  await page.getByRole("link", { name: "Open the full project" }).click();
+  await page.getByRole("link", { name: "How I built it" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Recollia AI Tutor",
+    "Journal Corner",
   );
-  await expect(page.locator(".project-page-role")).toContainText(
-    "October 2026",
-  );
-  await page.getByRole("link", { name: "Back to notebook" }).click();
-  await expect(page.locator(".notebook-spread")).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "About", exact: true })
+    .click();
+  await expect(page.getByText("May – October 2026")).toBeVisible();
   await page
     .getByRole("navigation", { name: "Main navigation" })
     .getByRole("link", { name: "Contact", exact: true })
@@ -120,43 +112,37 @@ test("lab checks provenance, teaches the companion, and exposes decision history
   ).toBeVisible();
   await page.getByRole("link", { name: /Back to portfolio/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "A closer look",
+    "ML engineer",
   );
 });
 
 test("companion grows from exploration without counting the same project twice", async ({
   page,
 }) => {
-  await page.goto("/about");
+  await page.goto("/lab");
   const current = page.locator('.growth-stop[aria-current="step"]');
   await expect(current).toContainText("The seed");
-  for (const id of ["recollia", "recollia"]) {
+  for (const id of ["hapaxy", "hapaxy"]) {
     await page.evaluate((id) => {
       location.hash = `project/${id}`;
     }, id);
     await page.getByRole("heading", { level: 1 }).waitFor();
     await page
       .getByRole("navigation", { name: "Main navigation" })
-      .getByRole("link", { name: "About", exact: true })
+      .getByRole("link", { name: "Lab", exact: true })
       .click();
   }
   await expect(current).toContainText("The learner");
   await expect(page.locator(".companion-level")).toContainText("01");
-  for (const id of ["github-mcp", "kiranaledger"]) {
+  for (const name of ["GitHub MCP", "Inkfield"]) {
     await page
       .getByRole("navigation", { name: "Main navigation" })
       .getByRole("link", { name: "Work", exact: true })
       .click();
-    await page
-      .getByRole("link", {
-        name: id === "github-mcp" ? "GitHub MCP" : "KiranaLedger",
-        exact: true,
-      })
-      .click();
-    await page.getByRole("link", { name: "Open the full project" }).click();
+    await page.locator(".strip-card").filter({ hasText: name }).click();
     await page
       .getByRole("navigation", { name: "Main navigation" })
-      .getByRole("link", { name: "About", exact: true })
+      .getByRole("link", { name: "Lab", exact: true })
       .click();
   }
   await expect(current).toContainText("The guide");
@@ -194,7 +180,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
         () => document.documentElement.scrollWidth <= window.innerWidth,
       ),
     ).toBe(true);
-    for (const route of ["work/recollia", "project/galilearn"]) {
+    for (const route of ["project/journal-corner", "project/galilearn"]) {
       await page.goto(`/${route}`);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       expect(
@@ -293,7 +279,7 @@ test("real hand model initializes on synthetic camera and tracks stop on close",
   });
   await page.getByRole("link", { name: /Back to portfolio/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "A closer look",
+    "ML engineer",
   );
   expect(
     await page.evaluate(() =>

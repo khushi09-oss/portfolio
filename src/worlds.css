@@ -58,7 +58,7 @@
   display: flex;
   justify-content: space-between;
   gap: 15px;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 1.1px;
 }
 .world-caption > span:last-child {
@@ -74,7 +74,7 @@
 }
 .world-landscape text {
   font:
-    12px "DM Sans Variable",
+    12px "M PLUS Rounded 1c",
     sans-serif;
 }
 .world-stars {
@@ -120,7 +120,7 @@
   color: var(--world-ink);
 }
 .world-character-label {
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1.2px;
   margin-bottom: 9px;
   white-space: nowrap;
@@ -132,7 +132,7 @@
   transform: translateX(-50%);
   width: 230px;
   padding: 12px 15px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   background: var(--paper);
   color: var(--text);
@@ -153,7 +153,7 @@
   display: flex;
   justify-content: space-between;
   gap: 14px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text);
   background: var(--paper);
   border-top: 1px solid var(--line);
@@ -178,7 +178,7 @@
 .fixture-label {
   display: block;
   margin-top: 13px;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.5;
 }
@@ -205,7 +205,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 3px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
 }
 .claim-option:hover:not(:disabled) {
@@ -264,7 +264,7 @@
   right: 10px;
   top: 0;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 .growth-stop > .pixel-bot {
   width: 48px;
@@ -280,19 +280,19 @@
   font-weight: 500;
 }
 .growth-stop > div > span {
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--muted);
 }
 .growth-status {
   grid-column: 2;
   margin-top: 8px;
-  font-size: 8px;
+  font-size: 12px;
   color: var(--muted);
 }
 .companion .growth-note {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   margin-top: 18px;
 }
 @keyframes world-rain {
@@ -307,7 +307,7 @@
   .world-caption {
     top: 12px;
     inset-inline: 15px;
-    font-size: 7px;
+    font-size: 12px;
   }
   .world-traveller,
   .world-partner {
@@ -318,12 +318,12 @@
     height: 45px;
   }
   .world-character-label {
-    font-size: 6px;
+    font-size: 12px;
     margin-bottom: 6px;
   }
   .world-bubble {
     width: 165px;
-    font-size: 9px;
+    font-size: 12px;
     padding: 8px 10px;
     bottom: calc(100% + 9px);
   }
@@ -356,10 +356,10 @@
     font-size: 22px;
   }
   .growth-stop > div > span {
-    font-size: 8px;
+    font-size: 12px;
   }
   .growth-number {
-    font-size: 7px;
+    font-size: 12px;
     right: 6px;
   }
   .growth-status {
@@ -376,7 +376,7 @@
   .world-caption {
     top: 9px;
     inset-inline: 10px;
-    font-size: 6px;
+    font-size: 12px;
     letter-spacing: 0.7px;
   }
   .world-bubble {
@@ -392,12 +392,12 @@
     width: 24px;
   }
   .world-character-label {
-    font-size: 5px;
+    font-size: 12px;
     margin-bottom: 4px;
     letter-spacing: 0.4px;
   }
   .coop-world figcaption {
-    font-size: 8px;
+    font-size: 12px;
     padding: 11px 10px;
   }
   .coop-world figcaption > span:last-child {
@@ -408,7 +408,7 @@
     font-size: 20px;
   }
   .companion .growth-note {
-    font-size: 8px;
+    font-size: 12px;
   }
   .task-brief code {
     overflow-wrap: anywhere;

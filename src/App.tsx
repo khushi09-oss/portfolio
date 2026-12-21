@@ -9,13 +9,12 @@ import { projects } from "./data";
 import { projectHref } from "./routes";
 import { FocusPage, usePortfolioNavigation } from "./usePortfolioNavigation";
 import { Icon } from "./Icon";
-import { Introduction, Notebook } from "./Notebook";
+import { Booth } from "./Booth";
 import { ProfilePage } from "./ProfilePage";
 import { ProjectPage } from "./ProjectPage";
 import { LoadBoundary } from "./LoadBoundary";
-import "./notebook.css";
-import "./gallery.css";
-import "./flow.css";
+import { Stamp } from "./Stamp";
+import "./booth.css";
 
 const Lab = lazy(() =>
   import("./Lab").then((module) => ({ default: module.Lab })),
@@ -43,20 +42,15 @@ export default function App({ initialUrl }: { initialUrl?: string }) {
   const night = useSyncExternalStore(subscribeTheme, getNight, () => false);
   const navigation = usePortfolioNavigation(initialUrl);
   const { route, hash, visited: learned } = navigation;
-  const currentProject =
-    ("project" in route ? route.project : undefined) ??
-    projects.find((item) => item.id === navigation.notebookId) ??
-    projects[0];
-  const workHref = `/work/${currentProject.id}`;
   const labCaseHref =
     route.name === "lab" && route.fromProject
-      ? projectHref(
-          route.fromProject,
-          route.fromGallery ? { page: route.page } : undefined,
-        )
+      ? projectHref(route.fromProject)
       : undefined;
   useEffect(() => {
     document.documentElement.dataset.theme = night ? "night" : "day";
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", night ? "#2a1730" : "#ffd9e8");
   }, [night]);
   let content: ReactNode;
   if (route.name === "lab")
@@ -77,38 +71,26 @@ export default function App({ initialUrl }: { initialUrl?: string }) {
   else
     content = (
       <main id="main" tabIndex={-1}>
-        {route.name === "home" && (
-          <Introduction
-            night={night}
-            galleryPage={route.page}
-            onGalleryPage={navigation.selectGalleryPage}
-          />
-        )}
-        {route.name === "work" && (
-          <Notebook project={currentProject} night={night} />
-        )}
-        {route.name === "project" && (
-          <ProjectPage
-            project={currentProject}
-            night={night}
-            fromGallery={route.fromGallery}
-            galleryPage={route.page}
-          />
+        {route.name === "home" && <Booth night={night} visited={learned} />}
+        {"project" in route && (
+          <ProjectPage project={route.project} night={night} />
         )}
         {(route.name === "about" || route.name === "contact") && (
-          <ProfilePage
-            contact={route.name === "contact"}
-            discoveries={[...learned]}
-          />
+<ProfilePage contact={route.name === "contact"} />
         )}
         {route.name === "not-found" && (
           <section className="missing-page page-width">
-            <p className="eyebrow">404</p>
-            <h1 tabIndex={-1}>Page not found.</h1>
-            <p>That page isn’t in this notebook.</p>
-            <a className="button primary" href="/work/recollia">
-              Open the notebook <Icon name="arrow" size={16} />
-            </a>
+            <Stamp name="cloud" size={72} />
+            <h1 tabIndex={-1}>This strip got lost.</h1>
+            <p>There’s no page at this address.</p>
+            <div className="booth-actions">
+              <a className="sticker-button" href="/">
+                Back to the booth <Icon name="arrow" size={18} />
+              </a>
+              <a className="text-link" href="/contact">
+                Tell me what you were looking for
+              </a>
+            </div>
           </section>
         )}
       </main>
@@ -125,21 +107,17 @@ export default function App({ initialUrl }: { initialUrl?: string }) {
       >
         Skip to content
       </a>
-      <header className="site-header page-width">
+      <header className="site-header">
+        <div className="page-width site-header-inner">
         <a className="wordmark" href="/">
-          khushi{" "}
-          <span className="notebook-star" aria-hidden="true">
-            ✳
-          </span>
-          <span className="wordmark-role">ML ENGINEER</span>
+          <Stamp name="heart" size={18} />
+          khushi sahni
         </a>
         <nav aria-label="Main navigation">
           <a
-            href={workHref}
+            href="/"
             aria-current={
-              route.name === "work" || route.name === "project"
-                ? "page"
-                : undefined
+              route.name === "home" || "project" in route ? "page" : undefined
             }
           >
             Work
@@ -181,6 +159,7 @@ export default function App({ initialUrl }: { initialUrl?: string }) {
           <Icon name="moon" size={16} />
           <span className="toggle-thumb" />
         </button>
+        </div>
       </header>
       <LoadBoundary key={hash}>
         <Suspense
@@ -191,12 +170,7 @@ export default function App({ initialUrl }: { initialUrl?: string }) {
             </main>
           }
         >
-          <FocusPage
-            hash={hash}
-            position={navigation.position}
-            selectionOnly={navigation.selectionOnly}
-            intro={route.name === "home" && route.intro}
-          >
+          <FocusPage hash={hash} position={navigation.position}>
             {content}
           </FocusPage>
         </Suspense>

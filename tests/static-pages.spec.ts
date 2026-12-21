@@ -32,7 +32,7 @@ test("project pages contain content and unique metadata without JavaScript", asy
     );
     await page.getByRole("link", { name: "Contact", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "Get in touch." }),
+      page.getByRole("heading", { name: "Say hello." }),
     ).toBeVisible();
   } finally {
     await context.close();

@@ -1,34 +1,108 @@
+/* Fonts: Pixelify Sans, M PLUS Rounded 1c and Yomogi, all SIL OFL (see /licenses). */
+@font-face {
+  font-family: "Pixelify Sans";
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("/fonts/pixelify-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Pixelify Sans";
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("/fonts/pixelify-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "M PLUS Rounded 1c";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/m-plus-rounded-1c-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "M PLUS Rounded 1c";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/m-plus-rounded-1c-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "M PLUS Rounded 1c";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/m-plus-rounded-1c-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "M PLUS Rounded 1c";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/m-plus-rounded-1c-700-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Yomogi";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/yomogi-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Yomogi";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/yomogi-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 :root {
-  font-family: "DM Sans Variable", sans-serif;
+  font-family: var(--body);
   color: var(--text);
   background: var(--paper);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --paper: #f5f2eb;
-  --surface: #eae6dd;
-  --text: #292b2a;
-  --muted: #65615b;
-  --line: #cec8bd;
-  --rose: #93485d;
-  --rose-soft: #e9d8d9;
-  --button: #292b2a;
-  --button-text: #faf9f5;
-  --serif: "Cormorant Garamond", Georgia, serif;
+  --body: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+  --pixel: "Pixelify Sans", var(--body);
+  --hand: "Yomogi", var(--body);
+  --serif: var(--pixel);
+  /* Afternoon booth: wallpaper pink, sticker paper, plum ink. */
+  --paper: #ffd9e8;
+  --dots: #fff3f8;
+  --surface: #fff7fb;
+  --text: #3b2340;
+  --muted: #6b4566;
+  --line: #e2a6c1;
+  --ink: #3b2340;
+  --rose: #b8306a;
+  --rose-soft: #ffc4dc;
+  --button: #3b2340;
+  --button-text: #fff7fb;
+  --shadow: 0 10px 24px -12px rgb(92 30 70 / 45%), 0 2px 0 rgb(59 35 64 / 18%);
+  --pink: #ff9fc4;
+  --lilac: #cbb8ff;
+  --mint: #a6e3d1;
+  --butter: #ffe08c;
+  --sky: #a8d6ff;
+  --peach: #ffc4a3;
   scroll-behavior: smooth;
   scroll-padding-top: 32px;
 }
 :root[data-theme="night"] {
   color-scheme: dark;
-  --paper: #211f23;
-  --surface: #2c292f;
-  --text: #f0ece4;
-  --muted: #beb5bf;
-  --line: #4c454f;
-  --rose: #edb4c4;
-  --rose-soft: #42343b;
-  --button: #f0ece4;
-  --button-text: #211f23;
+  /* Evening booth: deep plum, neon outlines, rain on the glass. */
+  --paper: #2a1730;
+  --dots: #3d2445;
+  --surface: #3a2242;
+  --text: #ffeaf4;
+  --muted: #e6c3da;
+  --line: #6f4a7a;
+  --ink: #ff9fcb;
+  --rose: #ff9fcb;
+  --rose-soft: #4f2d57;
+  --button: #ffeaf4;
+  --button-text: #2a1730;
+  --shadow: 0 12px 30px -10px rgb(0 0 0 / 60%), 0 0 0 1px rgb(255 159 203 / 25%);
   background: var(--paper);
   color: var(--text);
 }
@@ -102,7 +176,7 @@ svg {
   margin-inline: auto;
 }
 .eyebrow {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.8px;
   line-height: 1.6;
@@ -140,8 +214,8 @@ svg {
   margin-right: 22px;
 }
 .wordmark-role {
-  font-family: "DM Sans Variable", sans-serif;
-  font-size: 9px;
+  font-family: var(--body);
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 2px;
   border-left: 1px solid var(--line);
@@ -213,7 +287,7 @@ svg {
   transform: translateX(29px);
 }
 .quick-link {
-  font-size: 11px;
+  font-size: 12px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -257,7 +331,7 @@ h1 {
 .button.primary:hover {
   background: var(--rose);
   border-color: var(--rose);
-  color: #fff;
+  color: var(--button-text);
 }
 .button.quiet {
   border-color: transparent;
@@ -271,7 +345,7 @@ h1 {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 28px;
 }
@@ -292,7 +366,7 @@ h1 {
   gap: 3px;
   border-bottom: 1px solid var(--line);
   color: var(--text);
-  font-size: 10px;
+  font-size: 12px;
 }
 .machine {
   position: relative;
@@ -307,11 +381,11 @@ h1 {
   color: var(--muted);
 }
 .machine-caption .eyebrow {
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 1.5px;
 }
 .live-indicator {
-  font-size: 9px;
+  font-size: 12px;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -353,7 +427,7 @@ h1 {
 .machine-bot > span {
   background: var(--paper);
   padding: 7px 10px;
-  font-size: 9px;
+  font-size: 12px;
   border: 1px solid var(--line);
   border-radius: 3px;
   transform: translateY(-8px);
@@ -396,7 +470,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 10px;
+  font-size: 12px;
   padding: 10px 13px;
   border-radius: 2px;
   white-space: nowrap;
@@ -405,7 +479,7 @@ h1 {
   background: var(--rose-soft);
 }
 .step-number {
-  font-size: 8px;
+  font-size: 12px;
   color: var(--muted);
 }
 .section-heading {
@@ -428,7 +502,7 @@ h1 {
   color: var(--muted);
 }
 .section-aside {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.7;
 }
@@ -448,7 +522,7 @@ h1 {
   gap: 5px;
 }
 .project-main .eyebrow {
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1.1px;
   color: var(--muted);
 }
@@ -462,13 +536,13 @@ h1 {
   color: var(--muted);
 }
 .project-role {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text);
   line-height: 1.5;
   margin-block: 2px;
 }
 .project-tech {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .project-arrow {
@@ -490,7 +564,7 @@ h1 {
   align-items: center;
 }
 .experiment-caption .eyebrow {
-  font-size: 8px;
+  font-size: 12px;
   color: var(--muted);
   letter-spacing: 1.2px;
 }
@@ -500,7 +574,7 @@ h1 {
   margin-top: 5px;
 }
 .experiment-caption p {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 4px;
 }
@@ -528,7 +602,7 @@ h1 {
   border-top: 1px solid var(--line);
   color: var(--muted);
   padding: 9px 16px;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -569,7 +643,7 @@ h1 {
   padding-block: 21px;
 }
 .experience-list .eyebrow {
-  font-size: 8px;
+  font-size: 12px;
   color: var(--muted);
   letter-spacing: 1.2px;
 }
@@ -579,7 +653,7 @@ h1 {
   margin-top: 8px;
 }
 .experience-list p {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 5px;
 }
@@ -593,7 +667,7 @@ h1 {
   border-radius: 4px;
 }
 .companion .eyebrow {
-  font-size: 8px;
+  font-size: 12px;
   color: var(--muted);
 }
 .companion p {
@@ -606,8 +680,8 @@ h1 {
   font-family: var(--serif);
 }
 .companion-level > span {
-  font-family: "DM Sans Variable", sans-serif;
-  font-size: 9px;
+  font-family: var(--body);
+  font-size: 12px;
   color: var(--muted);
   margin-left: 7px;
 }
@@ -656,7 +730,7 @@ h1 {
   gap: 24px;
   padding-block: 27px;
   border-top: 1px solid var(--line);
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
 }
 .site-footer > a {
@@ -668,7 +742,7 @@ h1 {
   padding-bottom: 60px;
 }
 .back-link {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   display: inline-block;
   padding: 9px 0;
@@ -729,7 +803,7 @@ h1 {
   justify-content: space-between;
   padding: 20px 4px;
   gap: 14px;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
 }
 .text-button {
@@ -738,7 +812,7 @@ h1 {
   gap: 7px;
   background: transparent;
   padding: 8px 0;
-  font-size: 10px;
+  font-size: 12px;
 }
 .lab-bottom-grid {
   display: grid;
@@ -763,7 +837,7 @@ h1 {
 }
 .lab-bottom-grid .eyebrow {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 .task-brief {
   margin-top: 22px;
@@ -776,7 +850,7 @@ h1 {
   color: var(--text) !important;
 }
 .task-brief code {
-  font-size: 10px;
+  font-size: 12px;
   display: block;
   margin-top: 9px;
   color: var(--muted);
@@ -804,11 +878,11 @@ h1 {
   flex: 1;
 }
 .source-option strong {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
 }
 .source-option code {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .source-option:hover:not(:disabled) {
@@ -817,7 +891,7 @@ h1 {
 }
 .task-feedback {
   min-height: 44px;
-  font-size: 11px !important;
+  font-size: 12px !important;
 }
 .task-feedback.success {
   color: var(--text) !important;
@@ -836,12 +910,12 @@ h1 {
   align-items: start;
   background: transparent;
   padding: 15px 7px 12px 0;
-  font-size: 10px;
+  font-size: 12px;
   border-top: 2px solid transparent;
   margin-top: -1px;
 }
 .iteration-tabs button > span {
-  font-size: 8px;
+  font-size: 12px;
   color: var(--muted);
 }
 .iteration-tabs button.active {
@@ -868,7 +942,7 @@ h1 {
 .machine-fallback > div {
   display: flex;
   gap: 18px;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 2px;
 }
 .machine-fallback > div > span {
@@ -905,7 +979,7 @@ h1 {
   background: var(--surface);
 }
 .camera-status {
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 14px;
 }
 .camera-status .on {
@@ -940,7 +1014,7 @@ h1 {
 }
 .gesture-instruction {
   margin-top: 18px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .gesture-instruction strong {
   display: block;
@@ -953,23 +1027,23 @@ h1 {
 }
 .hand-panel .button {
   margin-top: 18px;
-  font-size: 11px;
+  font-size: 12px;
   gap: 9px;
 }
 .camera-note {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.7;
   margin-top: 14px;
 }
 .tracking-state {
-  font-size: 9px;
+  font-size: 12px;
   text-align: center;
   margin-top: 10px;
   color: var(--muted);
 }
 .camera-error {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--rose);
   margin-top: 12px;
 }
@@ -981,7 +1055,7 @@ h1 {
   margin-top: 15px;
 }
 .stack > span {
-  font-size: 9px;
+  font-size: 12px;
   border: 1px solid var(--line);
   border-radius: 2px;
   padding: 5px 8px;
@@ -1006,14 +1080,14 @@ h1 {
     gap: 16px;
   }
   .current-role {
-    font-size: 9px;
+    font-size: 12px;
   }
   .current-role button {
-    font-size: 9px;
+    font-size: 12px;
   }
   .machine-controls button {
     padding: 9px;
-    font-size: 9px;
+    font-size: 12px;
   }
   .about-section {
     gap: 55px;
@@ -1049,7 +1123,7 @@ h1 {
     grid-row: 1;
   }
   .quick-link {
-    font-size: 10px;
+    font-size: 12px;
     gap: 5px;
   }
   .site-header nav {
@@ -1058,7 +1132,7 @@ h1 {
     justify-content: space-between;
     gap: 16px;
     margin-block: 12px 10px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .current-role {
     margin-top: 22px;
@@ -1078,7 +1152,7 @@ h1 {
     line-height: 1.06;
   }
   .section-heading .eyebrow {
-    font-size: 8px;
+    font-size: 12px;
     margin-bottom: 14px;
   }
   .section-aside {
@@ -1094,10 +1168,10 @@ h1 {
     font-size: 30px;
   }
   .project-main .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
   }
   .project-summary {
-    font-size: 11px;
+    font-size: 12px;
   }
   .project-tech {
     display: none;
@@ -1118,11 +1192,11 @@ h1 {
     font-size: 29px;
   }
   .experiment-caption .eyebrow {
-    font-size: 6px;
+    font-size: 12px;
     letter-spacing: 0.8px;
   }
   .experiment-caption p {
-    font-size: 10px;
+    font-size: 12px;
   }
   .experiment-caption > svg {
     width: 18px;
@@ -1148,20 +1222,20 @@ h1 {
     font-size: 13px;
   }
   .experience-list p {
-    font-size: 10px;
+    font-size: 12px;
   }
   .experience-list .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
   }
   .companion {
     padding: 19px;
     gap: 15px;
   }
   .companion .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
   }
   .companion p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .companion-level > span {
     display: none;
@@ -1187,7 +1261,7 @@ h1 {
     justify-content: space-between;
   }
   .site-footer {
-    font-size: 8px;
+    font-size: 12px;
     gap: 15px;
     flex-wrap: wrap;
     row-gap: 12px;
@@ -1207,7 +1281,7 @@ h1 {
     letter-spacing: -1.5px;
   }
   .lab-heading .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
     max-width: 220px;
   }
   .lab-heading > .button {
@@ -1240,11 +1314,11 @@ h1 {
     gap: 12px;
   }
   .lab-machine-foot {
-    font-size: 8px;
+    font-size: 12px;
     padding: 14px 5px;
   }
   .lab-machine-foot .text-button {
-    font-size: 9px;
+    font-size: 12px;
   }
   .lab-bottom-grid {
     grid-template-columns: 1fr;
@@ -1270,7 +1344,7 @@ h1 {
     min-width: 180px;
   }
   .camera-note {
-    font-size: 10px;
+    font-size: 12px;
   }
   .tracking-state {
     text-align: left;
@@ -1287,33 +1361,33 @@ h1 {
     gap: 0;
   }
   .site-header nav {
-    font-size: 10px;
+    font-size: 12px;
   }
   .desktop-break {
     display: none;
   }
   .machine-caption .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
   }
   .live-indicator {
-    font-size: 7px;
+    font-size: 12px;
   }
   .machine-controls {
     padding: 4px;
   }
   .machine-controls button {
     padding: 9px 8px;
-    font-size: 8px;
+    font-size: 12px;
     gap: 5px;
   }
   .machine-controls .step-number {
-    font-size: 7px;
+    font-size: 12px;
   }
   .machine-controls button svg {
     display: none;
   }
   .machine-bot > span {
-    font-size: 7px;
+    font-size: 12px;
     padding: 5px 7px;
   }
   .machine-bot .pixel-bot {
@@ -1328,7 +1402,7 @@ h1 {
     grid-template-columns: 1fr;
   }
   .experiment-caption .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
   }
   .experience-list {
     grid-template-columns: 1fr;
@@ -1337,25 +1411,25 @@ h1 {
     font-size: 15px;
   }
   .experience-list .eyebrow {
-    font-size: 8px;
+    font-size: 12px;
   }
   .experience-list p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .contact-section h2 {
     font-size: 58px;
   }
   .contact-bottom > p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .contact-bottom .button {
-    font-size: 11px;
+    font-size: 12px;
   }
   .project-name {
     font-size: 28px;
   }
   .project-summary {
-    font-size: 10px;
+    font-size: 12px;
   }
   .section-heading h2 {
     font-size: 32px;
@@ -1370,16 +1444,16 @@ h1 {
     gap: 10px;
   }
   .source-option strong {
-    font-size: 10px;
+    font-size: 12px;
   }
   .source-option code {
-    font-size: 9px;
+    font-size: 12px;
   }
   .lab-machine-foot > span {
     max-width: 150px;
   }
   .lab-machine-foot .text-button {
-    font-size: 8px;
+    font-size: 12px;
   }
   .companion {
     padding: 15px;
@@ -1390,7 +1464,7 @@ h1 {
     height: 36px;
   }
   .companion p {
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 .machine-controls button.active .step-number {
@@ -1403,7 +1477,7 @@ h1 {
   margin-top: 9px;
 }
 .companion-skills > span {
-  font-size: 8px;
+  font-size: 12px;
   border-left: 2px solid var(--rose);
   padding-left: 6px;
   color: var(--muted);
@@ -1419,7 +1493,7 @@ h1 {
   pointer-events: none;
 }
 .machine-internals > span {
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.3px;
   padding: 5px 7px;
   background: var(--paper);

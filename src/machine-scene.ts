@@ -35,25 +35,26 @@ export function mountMachine(
   pmrem.dispose();
 
   const metal = new THREE.MeshStandardMaterial({
-    color: night ? "#9a9fa3" : "#b5b8b9",
-    metalness: 0.87,
-    roughness: 0.27,
+    // Glossy pastel plastic, like a sticker-booth toy, not steel.
+    color: night ? "#e58bb1" : "#ffb6d2",
+    metalness: 0.05,
+    roughness: 0.32,
   });
   const edge = new THREE.MeshStandardMaterial({
-    color: "#dee0df",
-    metalness: 0.82,
-    roughness: 0.2,
+    color: night ? "#a996e6" : "#cdbcff",
+    metalness: 0.05,
+    roughness: 0.28,
   });
   const dark = new THREE.MeshStandardMaterial({
-    color: "#343038",
-    metalness: 0.6,
-    roughness: 0.4,
+    color: "#3b2340",
+    metalness: 0.1,
+    roughness: 0.45,
   });
   const rose = new THREE.MeshStandardMaterial({
-    color: "#b16d7e",
-    metalness: 0.5,
+    color: "#ff5fa2",
+    metalness: 0.1,
     roughness: 0.25,
-    emissive: "#8d384e",
+    emissive: "#c2386f",
     emissiveIntensity: night ? 0.7 : 0.15,
   });
   const paper = new THREE.MeshStandardMaterial({
@@ -62,7 +63,7 @@ export function mountMachine(
     side: THREE.DoubleSide,
   });
   const glass = new THREE.MeshPhysicalMaterial({
-    color: night ? "#827080" : "#e9dce1",
+    color: night ? "#8a6a95" : "#f6e6ff",
     transparent: true,
     opacity: night ? 0.05 : 0.19,
     metalness: 0.12,
@@ -207,11 +208,11 @@ export function mountMachine(
     );
     card.rotation.z = -0.33;
   }
-  const lamp = new THREE.PointLight("#d895a7", night ? 12 : 3, 7);
+  const lamp = new THREE.PointLight("#ff8fc0", night ? 12 : 3, 7);
   lamp.position.set(1.2, 2.1, 1.4);
   scene.add(
     lamp,
-    new THREE.HemisphereLight("#ffffff", "#9a9890", night ? 1.2 : 2.4),
+    new THREE.HemisphereLight("#ffffff", "#c9a3bd", night ? 1.2 : 2.4),
   );
   const key = new THREE.DirectionalLight("#fff8ec", night ? 3 : 5);
   key.position.set(-3, 9, 5);
@@ -223,7 +224,7 @@ export function mountMachine(
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(80, 80),
     new THREE.ShadowMaterial({
-      color: "#29232b",
+      color: "#3b2340",
       opacity: night ? 0.22 : 0.13,
     }),
   );

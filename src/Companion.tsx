@@ -43,12 +43,12 @@ export function PixelBot({
 }
 
 export const abilityNames: Record<string, string> = {
-  recollia: "Grounded answers",
-  "github-mcp": "Source finding",
-  kiranaledger: "Document checks",
-  reforge: "Drift detection",
-  galilearn: "Learning paths",
+  "journal-corner": "Gentle reminders",
+  hapaxy: "Rare answers",
   "tiny-town": "World replay",
+  "github-mcp": "Source finding",
+  galilearn: "Learning paths",
+  inkfield: "Document reading",
   "source-finding": "Evidence checking",
 };
 
@@ -71,11 +71,11 @@ export function Companion({
         <PixelBot growth={phase} />
         <div className="companion-copy">
           <span className="eyebrow">
-            YOUR LAB PARTNER
+            Your lab partner
             {learned >= 3
-              ? " / EXPLORING PROJECTS"
+              ? " · exploring projects"
               : learned
-                ? " / EXPLORING"
+                ? " · exploring"
                 : ""}
           </span>
           <p aria-live="polite">

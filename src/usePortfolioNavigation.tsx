@@ -6,12 +6,13 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { homeHref, parseRoute, routeHref, routeKey } from "./routes";
+import { parseRoute, routeHref, routeKey } from "./routes";
 import { pageMetadata } from "./page-metadata";
 
 function locationHref() {
-  return location.hash
-    ? routeHref(parseRoute(location.hash))
+  // Legacy #fragments and /work/<id> links settle on their canonical URL.
+  return location.hash || location.pathname.startsWith("/work")
+    ? routeHref(parseRoute(location.hash || location.pathname))
     : location.pathname + location.search;
 }
 
@@ -67,11 +68,8 @@ export function usePortfolioNavigation(initialUrl?: string) {
         typeof history === "undefined" ? undefined : history.state,
         routeKey(route),
       ),
-      selectionOnly: false,
-      notebookId: project?.id || "recollia",
-      visited: new Set<string>(
-        route.name === "project" ? [route.project.id] : [],
-      ),
+      projectId: project?.id,
+      visited: new Set<string>(project ? [project.id] : []),
     };
   });
   const positions = useRef(
@@ -82,7 +80,8 @@ export function usePortfolioNavigation(initialUrl?: string) {
   useEffect(() => {
     const oldRestoration = history.scrollRestoration;
     history.scrollRestoration = "manual";
-    if (location.hash) history.replaceState(history.state, "", locationHref());
+    if (location.hash || location.pathname.startsWith("/work"))
+      history.replaceState(history.state, "", locationHref());
     function navigate() {
       const hash = locationHref(),
         next = parseRoute(hash),
@@ -100,22 +99,15 @@ export function usePortfolioNavigation(initialUrl?: string) {
         hash,
       );
       returning.current = false;
-      setState((previous) => {
-        const prior = parseRoute(previous.hash);
-        const sameArea =
-          (prior.name === "home" && next.name === "home") ||
-          (prior.name === "work" && next.name === "work");
-        return {
-          hash,
-          position,
-          selectionOnly: !position && sameArea,
-          notebookId: "project" in next ? next.project.id : previous.notebookId,
-          visited:
-            next.name === "project"
-              ? new Set(previous.visited).add(next.project.id)
-              : previous.visited,
-        };
-      });
+      setState((previous) => ({
+        hash,
+        position,
+        projectId: "project" in next ? next.project.id : previous.projectId,
+        visited:
+          "project" in next
+            ? new Set(previous.visited).add(next.project.id)
+            : previous.visited,
+      }));
     }
     window.addEventListener("hashchange", navigate);
     window.addEventListener("popstate", navigate);
@@ -161,13 +153,10 @@ export function usePortfolioNavigation(initialUrl?: string) {
     if (routeKey(parseRoute(href)) === routeKey(route)) {
       event.preventDefault();
       returning.current = false;
-      const heading = document.querySelector<HTMLElement>(
-        route.name === "work" ? ".notebook-spread h2" : "main h1",
-      );
-      heading?.focus({ preventScroll: true });
-      if (route.name === "work")
-        heading?.scrollIntoView({ block: "nearest", behavior: "instant" });
-      else window.scrollTo({ top: 0, behavior: "instant" });
+      document
+        .querySelector<HTMLElement>("main h1")
+        ?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
     remember(href, anchor?.id || undefined);
@@ -180,35 +169,22 @@ export function usePortfolioNavigation(initialUrl?: string) {
     );
     window.dispatchEvent(new PopStateEvent("popstate"));
   }
-  function selectGalleryPage(page: number) {
-    remember();
-    history.pushState(
-      { portfolioReturns: [...positions.current.values()].slice(-50) },
-      "",
-      homeHref(page),
-    );
-    window.dispatchEvent(new PopStateEvent("popstate"));
-  }
   function discover(id: string) {
     setState((previous) => ({
       ...previous,
       visited: new Set(previous.visited).add(id),
     }));
   }
-  return { ...state, route, onLinkCapture, selectGalleryPage, discover };
+  return { ...state, route, onLinkCapture, discover };
 }
 
 export function FocusPage({
   hash,
   position,
-  selectionOnly,
-  intro = false,
   children,
 }: {
   hash: string;
   position?: Position;
-  selectionOnly: boolean;
-  intro?: boolean;
   children: ReactNode;
 }) {
   useLayoutEffect(() => {
@@ -244,7 +220,7 @@ export function FocusPage({
       (target || heading)?.focus({ preventScroll: true });
       window.scrollTo({ top: position.y, behavior: "instant" });
       if (position.focusId) {
-        // Focusing the project first restores its notes before their link receives focus.
+        // Wait a frame so the restored page has rendered the invoking link.
         const frame = requestAnimationFrame(() => {
           const invokingLink = document.getElementById(position.focusId!);
           if (invokingLink && invokingLink.getAttribute("href") === position.focus)
@@ -252,20 +228,10 @@ export function FocusPage({
         });
         return () => cancelAnimationFrame(frame);
       }
-    } else if (intro) {
-      const title = document.querySelector<HTMLElement>("#introduction h2");
-      title?.focus({ preventScroll: true });
-      document
-        .getElementById("introduction")
-        ?.scrollIntoView({ behavior: "instant", block: "start" });
-    } else if (selectionOnly) {
-      const title = document.querySelector<HTMLElement>(".notebook-spread h2");
-      title?.focus({ preventScroll: true });
-      title?.scrollIntoView({ block: "nearest", behavior: "instant" });
     } else {
       heading?.focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: "instant" });
     }
-  }, [hash, position, selectionOnly, intro]);
+  }, [hash, position]);
   return children;
 }

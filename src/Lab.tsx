@@ -14,7 +14,7 @@ export function Lab({
   night,
   discoveries,
   onLearn,
-  backHref = "/work/github-mcp",
+  backHref = "/",
   backLabel = "Back to portfolio",
   caseHref = "/project/github-mcp",
 }: {
@@ -75,7 +75,6 @@ export function Lab({
       </a>
       <div className="lab-heading">
         <div>
-          <p className="eyebrow">INTERACTIVE EXAMPLE</p>
           <h1 tabIndex={-1}>Try a source check</h1>
           <p className="lead">
             Match a source to an answer, then check what it supports.
@@ -143,7 +142,6 @@ export function Lab({
           id="bridge-world"
           aria-labelledby="challenge-title"
         >
-          <p className="eyebrow">SOURCE CHECK</p>
           <h2 id="challenge-title">Find the source, then check the claim.</h2>
           <p>
             Choose the file and version used for the answer. Then select the
@@ -159,7 +157,7 @@ export function Lab({
             <>
               <div className="bridge-task">
                 <div className="task-brief">
-                  <span className="eyebrow">EXAMPLE ANSWER</span>
+                  <span className="eyebrow">Example answer</span>
                   <p>“The retriever combines two ranked result lists.”</p>
                   <code>retrieved: retrieval.py @ a1b2c3d</code>
                   <code>combine_ranks(bm25_results, dense_results)</code>
@@ -187,7 +185,7 @@ export function Lab({
               </div>
               {sourceVerified && (
                 <div className="claim-task">
-                  <p className="eyebrow">WHAT DOES THE SOURCE SUPPORT?</p>
+                  <p className="eyebrow">What does the source support?</p>
                   <div className="claim-options">
                     {claims.map((claim) => (
                       <button
@@ -227,7 +225,7 @@ export function Lab({
           )}
         </section>
         <section className="iteration-panel" aria-labelledby="iteration-title">
-          <p className="eyebrow">HOW I HANDLED THIS IN GITHUB MCP</p>
+          <p className="eyebrow">How I handled this in GitHub MCP</p>
           <div
             className="iteration-tabs"
             role="group"
