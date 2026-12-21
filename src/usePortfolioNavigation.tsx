@@ -10,9 +10,13 @@ import { flushSync } from "react-dom";
 import { parseRoute, routeHref, routeKey } from "./routes";
 import { pageMetadata } from "./page-metadata";
 
+// Legacy #fragments, /work/<id> and the retired /lab settle on their canonical URL.
+function legacyLocation() {
+  return Boolean(location.hash) || /^\/(work|lab)(\/|$)/.test(location.pathname);
+}
+
 function locationHref() {
-  // Legacy #fragments and /work/<id> links settle on their canonical URL.
-  return location.hash || location.pathname.startsWith("/work")
+  return legacyLocation()
     ? routeHref(parseRoute(location.hash || location.pathname))
     : location.pathname + location.search;
 }
@@ -81,7 +85,7 @@ export function usePortfolioNavigation(initialUrl?: string) {
   useEffect(() => {
     const oldRestoration = history.scrollRestoration;
     history.scrollRestoration = "manual";
-    if (location.hash || location.pathname.startsWith("/work"))
+    if (legacyLocation())
       history.replaceState(history.state, "", locationHref());
     function navigate() {
       const hash = locationHref(),
@@ -176,13 +180,7 @@ export function usePortfolioNavigation(initialUrl?: string) {
     if (document.startViewTransition && !calm) document.startViewTransition(go);
     else go();
   }
-  function discover(id: string) {
-    setState((previous) => ({
-      ...previous,
-      visited: new Set(previous.visited).add(id),
-    }));
-  }
-  return { ...state, route, onLinkCapture, discover };
+  return { ...state, route, onLinkCapture };
 }
 
 export function FocusPage({

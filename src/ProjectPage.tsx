@@ -38,22 +38,6 @@ export function ProjectPage({
           </div>
         </div>
       </header>
-      {project.video && (
-        <figure className="project-video" data-tint={project.tint}>
-          {/* Silent, and loads nothing until the visitor presses play. */}
-          <video
-            src={project.video.src}
-            poster={project.video.poster}
-            aria-label={project.video.label}
-            controls
-            muted
-            playsInline
-            preload="none"
-            width="1280"
-            height="720"
-          />
-        </figure>
-      )}
       <div className="project-body">
         <div className="project-copy">
           <section className="case-section">

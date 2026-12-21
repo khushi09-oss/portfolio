@@ -1,24 +1,11 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
-import { projects } from "./data";
-import { projectHref } from "./routes";
+import { useEffect, useSyncExternalStore } from "react";
 import { FocusPage, usePortfolioNavigation } from "./usePortfolioNavigation";
 import { Icon } from "./Icon";
 import { Booth } from "./Booth";
 import { ProfilePage } from "./ProfilePage";
 import { ProjectPage } from "./ProjectPage";
-import { LoadBoundary } from "./LoadBoundary";
 import { Stamp } from "./Stamp";
 import "./booth.css";
-
-const Lab = lazy(() =>
-  import("./Lab").then((module) => ({ default: module.Lab })),
-);
 
 let fallbackNight = false;
 function getNight() {
@@ -42,59 +29,38 @@ export default function App({ initialUrl }: { initialUrl?: string }) {
   const night = useSyncExternalStore(subscribeTheme, getNight, () => false);
   const navigation = usePortfolioNavigation(initialUrl);
   const { route, hash, visited: learned } = navigation;
-  const labCaseHref =
-    route.name === "lab" && route.fromProject
-      ? projectHref(route.fromProject)
-      : undefined;
   useEffect(() => {
     document.documentElement.dataset.theme = night ? "night" : "day";
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute("content", night ? "#2a1730" : "#ffd9e8");
   }, [night]);
-  let content: ReactNode;
-  if (route.name === "lab")
-    content = (
-      <Lab
-        backHref={labCaseHref}
-        caseHref={labCaseHref}
-        backLabel={
-          route.fromProject
-            ? `Back to ${projects.find((item) => item.id === route.fromProject)?.name}`
-            : undefined
-        }
-        night={night}
-        discoveries={[...learned]}
-        onLearn={() => navigation.discover("source-finding")}
-      />
-    );
-  else
-    content = (
-      <main id="main" tabIndex={-1}>
-        {route.name === "home" && <Booth night={night} visited={learned} />}
-        {"project" in route && (
-          <ProjectPage project={route.project} night={night} />
-        )}
-        {(route.name === "about" || route.name === "contact") && (
-<ProfilePage contact={route.name === "contact"} />
-        )}
-        {route.name === "not-found" && (
-          <section className="missing-page page-width">
-            <Stamp name="cloud" size={72} />
-            <h1 tabIndex={-1}>This strip got lost.</h1>
-            <p>There’s no page at this address.</p>
-            <div className="booth-actions">
-              <a className="sticker-button" href="/">
-                Back to the booth <Icon name="arrow" size={18} />
-              </a>
-              <a className="text-link" href="/contact">
-                Tell me what you were looking for
-              </a>
-            </div>
-          </section>
-        )}
-      </main>
-    );
+  const content = (
+    <main id="main" tabIndex={-1}>
+      {route.name === "home" && <Booth night={night} visited={learned} />}
+      {"project" in route && (
+        <ProjectPage project={route.project} night={night} />
+      )}
+      {(route.name === "about" || route.name === "contact") && (
+        <ProfilePage contact={route.name === "contact"} />
+      )}
+      {route.name === "not-found" && (
+        <section className="missing-page page-width">
+          <Stamp name="cloud" size={72} />
+          <h1 tabIndex={-1}>This strip got lost.</h1>
+          <p>There’s no page at this address.</p>
+          <div className="booth-actions">
+            <a className="sticker-button" href="/">
+              Back to the booth <Icon name="arrow" size={18} />
+            </a>
+            <a className="text-link" href="/contact">
+              Tell me what you were looking for
+            </a>
+          </div>
+        </section>
+      )}
+    </main>
+  );
   return (
     <div className="portfolio-shell" onClickCapture={navigation.onLinkCapture}>
       <a
@@ -121,12 +87,6 @@ export default function App({ initialUrl }: { initialUrl?: string }) {
             }
           >
             Work
-          </a>
-          <a
-            href="/lab"
-            aria-current={route.name === "lab" ? "page" : undefined}
-          >
-            Lab
           </a>
           <a
             href="/about"
@@ -161,20 +121,9 @@ export default function App({ initialUrl }: { initialUrl?: string }) {
         </button>
         </div>
       </header>
-      <LoadBoundary key={hash}>
-        <Suspense
-          fallback={
-            <main id="main" tabIndex={-1} className="page-width route-loading">
-              <h1 tabIndex={-1}>Opening the lab</h1>
-              <p role="status">This usually takes a moment.</p>
-            </main>
-          }
-        >
-          <FocusPage hash={hash} position={navigation.position}>
-            {content}
-          </FocusPage>
-        </Suspense>
-      </LoadBoundary>
+      <FocusPage hash={hash} position={navigation.position}>
+        {content}
+      </FocusPage>
       <footer className="site-footer page-width">
         <span>© {new Date().getFullYear()} Khushi Sahni</span>
         <a

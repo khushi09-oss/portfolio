@@ -15,15 +15,9 @@ describe("portfolio routes", () => {
       project: { id: "journal-corner" },
     });
   });
-  it("keeps lab origins internal and rejects unknown destinations", () => {
-    expect(parseRoute("#lab?from=github-mcp")).toMatchObject({
-      name: "lab",
-      fromProject: "github-mcp",
-    });
-    expect(parseRoute("#lab?from=https://example.com")).toMatchObject({
-      name: "lab",
-      fromProject: undefined,
-    });
+  it("sends retired lab links home and rejects unknown destinations", () => {
+    expect(parseRoute("/lab")).toMatchObject({ name: "home" });
+    expect(routeHref(parseRoute("#lab?from=github-mcp"))).toBe("/");
     for (const hash of [
       "#project/missing",
       "#project/recollia",

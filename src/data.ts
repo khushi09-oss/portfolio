@@ -23,8 +23,6 @@ export type Project = {
   tint: "pink" | "lilac" | "mint" | "butter" | "sky" | "peach";
   /** Captures of the real app, shown as booth photos (phone or wide). */
   screens?: Screen[];
-  /** A short silent product video, shown on the project page. */
-  video?: { src: string; poster: string; label: string };
   // The strip card's thumbnail on the home page, when it isn't the first screen.
   cover?: Screen;
   /** A wide capture of the real interface. */
@@ -257,7 +255,7 @@ export const projects: Project[] = [
       },
       {
         title: "From a file to a claim",
-        body: "Keeping a file and commit together makes the source easier to check. The source check in the Lab lets you try that reasoning: match the retrieved filename and revision, then decide what the code supports.",
+        body: "Keeping a file and commit together makes the source easier to check: the filename and revision show exactly which code an explanation came from.",
       },
     ],
     lesson:
@@ -279,11 +277,6 @@ export const projects: Project[] = [
         "GaliLearn's first lesson card asks how many minutes a new 7 km ride will take, then shows that a line through past trips is a model and the guess was a prediction",
       ),
     ],
-    video: {
-      src: "/projects/galilearn-teaser.mp4",
-      poster: "/projects/galilearn-teaser-poster.webp",
-      label: "GaliLearn teaser, no sound",
-    },
     summary: "An ML study app built around a map of connected concepts.",
     overview:
       "An ML study app in development. Concepts form a map of planets, connected to lessons, quizzes and spaced reviews.",
@@ -356,28 +349,5 @@ export const projects: Project[] = [
     ],
     lesson:
       "Rules fill fields first; a language model is called only for what they miss, and only when someone asks.",
-  },
-];
-
-export const iterations = [
-  {
-    label: "The question",
-    title: "Where did this answer come from?",
-    body: "An assistant reads a file to answer a repository question. This example follows the source from retrieval to the final answer.",
-  },
-  {
-    label: "The catch",
-    title: "A source can belong to the wrong revision.",
-    body: "A file can change between reads. If the assistant mixes versions, its explanation may refer to code that no longer fits together.",
-  },
-  {
-    label: "The decision",
-    title: "Pin the evidence to one commit.",
-    body: "I resolve the commit first and use it for each file read. Try matching the retrieved file and its revision in the source check.",
-  },
-  {
-    label: "The result",
-    title: "An answer with a traceable source.",
-    body: "The answer can point back to the file and commit it used. That is the same approach I used in the GitHub MCP server.",
   },
 ];

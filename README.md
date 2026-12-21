@@ -1,6 +1,6 @@
-# Portfolio notebook
+# Portfolio photo booth
 
-A personal ML engineering portfolio with an optional introduction, an illustrated project notebook, shareable project pages, and a browser-based source-checking lab.
+Khushi Sahni's ML engineering portfolio, built as a pink photo-sticker booth. Pick a project strip and the booth counts down, flashes and prints that project's real app screens. Each project also has its own page with the story behind it.
 
 ## Run
 
@@ -11,59 +11,38 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Scroll through the project gallery, open a project directly, or choose **Explore my work** to open the notebook. The optional short introduction sits below the gallery. Select a project tab, then **Open the full project** for its technical story and available code/demo links. Work and Contact are always reachable. In the optional **Lab**, choose **Start source check** to focus the source choices; a wrong commit or an unretrieved file is rejected. Gesture controls are optional. Contact shows the email address and a copy action as well as email and LinkedIn links.
-
-The first `dev` or `build` command downloads Google's versioned hand model and verifies its SHA-256. The build copies the installed MediaPipe runtime into ignored local assets. Fonts, the model, and runtime assets are served from the same origin; no camera frames are uploaded. Network access is needed for the initial model download, not for subsequent cached builds.
+Open the local URL printed by Vite. Choose a strip in the booth (Journal Corner, hapaxy, Tiny Town, GitHub MCP, GaliLearn or Inkfield) to swap the photos, then open the live app or code, or choose **How I built it** for the full project page. Work, About and Contact are always in the header. The sun/moon switch changes between the day booth and the evening booth.
 
 ## What runs
 
-- React and TypeScript render the introduction, six-project notebook, dedicated project pages, About/Contact pages, day/night theme, and lab decision history.
-- Three.js renders a procedural machine. It redraws when its state or size changes, pauses offscreen, and respects reduced motion. Text controls remain usable if WebGL is unavailable.
-- The companion grows from a seed into a learner and guide as distinct projects are explored during a visit. Revisiting the same project does not increase progress. It does not train a model.
-- The co-op bridge pairs one visitor with the local companion, not a remote player. Two tiles require the retrieved file at the right revision; the third requires a claim supported by the local fixture. Day/night mode also changes the illustrated scene, including rain and lamplight.
-- Hand tracking runs in a worker after camera opt-in. Pinch and move sideways to change stages. Closing the panel, leaving the lab, hiding the page, or cancelling startup stops camera tracks. Mouse, touch, and keyboard controls remain available.
+- React and TypeScript render the booth, project strip cards, project pages, About and Contact, and the day/night theme. There is no backend, no account and no analytics.
+- The booth countdown is plain CSS and React state. With reduced motion turned on, strips swap at once with no countdown or flash. On phones the photos sit in a horizontal snap row.
+- Booth photos are real captures of each app, served as WebP in more than one size so the browser picks a sharp one for the screen.
+- Contact shows the email address with a copy button, plus email and LinkedIn links.
 
-The machine uses a small local evidence fixture. It does not call an LLM, connect to private repositories, or run the actual projects shown in the portfolio. Project descriptions distinguish employer contributions, team projects, experiments, and work in development.
+## Routes and static pages
 
-Tiny Town's previews are captures of its actual interface with a staged mock replay, including day and night views. Galilearn's preview is captured from its coded design prototype and is labelled as a prototype. The portfolio does not ship either project's source code.
+`/` is the booth, `/project/<id>` a project page, and `/about` and `/contact` the profile pages. Old links still work: `/work/<id>` opens the matching project, and `/projects`, old `#` links and the retired `/lab` page go to the booth.
 
-## Navigation and layout
-
-On larger screens, scrolling gathers live SVG project illustrations into an orbit, then highlights each project's notes. Documents separate, a bill scanner moves, the learning model rotates, and a miniature car follows the orbit. Hovering or focusing a project selects its notes; focusing the notes keeps their link stable while scrolling. The notes include actual Tiny Town/Galilearn captures, while the atlas uses original navigation illustrations rather than invented product screens. Every project remains directly accessible.
-
-The gallery shows up to six projects at a time, adding Previous/Next controls when needed. Counts, grid rows and ring angles follow the current project data, including incomplete final pages; new projects use a default vector emblem until given custom artwork. Notebook tabs wrap as the list grows. The motion updates on scroll/resize with no continuous animation loop, scroll interception or extra dependency. Phones and short windows use a grid with local illustration movement; reduced-motion mode and JavaScript-free pages keep a still, readable grid. Work and Contact stay available in the sticky header. Dark mode uses charcoal surfaces with muted rose accents.
-
-The introduction opens into one notebook, with all six project choices visible on phones. `/work/<project-id>` selects a spread, `/project/<project-id>` opens its full page, and `/about`, `/contact`, and `/lab` open the other pages. Browser Back/Forward and reload preserve the URL-selected project. A project opened from the gallery returns to that gallery page and scroll position; one opened from the notebook returns to its spread. Browser Back/Forward restores the invoking project link. The contextual source-check example returns to its originating case study, and case studies provide the next project and a project-specific email link. Unknown pages show a recovery link. The introduction restarts only when explicitly opened or replayed.
-
-The notebook gives a short overview, personal contribution and a design decision. Full project pages add named technical sections covering the problem, implementation and checks, followed by a next project or contact action. Available code/demo/example links appear early in both views. Introduction artwork uses stable project IDs. Gallery cards follow the grid perimeter before rotating so they do not cross through project labels.
-
-Return positions travel with browser history entries, including across a project reload. Route-level and gesture-panel error boundaries contain failed optional downloads while leaving Work and Contact usable. Reloading is the explicit recovery for a failed cached module import.
-
-Implemented architecture:
+The build prerenders every page to static HTML with its own title, description, canonical URL and social image, so pages read without JavaScript. Navigation uses the browser history API with View Transitions where supported, and Back/Forward restores the scroll position and the link you came from. Set `SITE_URL` when building for another domain. Project IDs must be unique lowercase slugs; the build rejects anything else.
 
 ```mermaid
 flowchart LR
-  Routes[Typed routes and internal URL builders] --> Navigation[Visit navigation, focus and scroll restoration]
+  Content[Typed project data] --> Booth[Booth and strip cards]
+  Content --> Pages[Project pages]
+  Routes[Typed routes] --> Navigation[History, focus and scroll restoration]
   Navigation --> Shell[App shell and theme]
-  Content[Typed project content] --> Views[Gallery, notebook and project pages]
-  Content --> Build[Build-time HTML and metadata]
+  Shell --> Booth
+  Shell --> Pages
+  Content --> Build[Prerendered HTML and metadata]
   Build --> Hosting[Static files]
-  Hosting --> Shell
-  Shell --> Views
-  Views --> Actions[Shared code, demo and example links]
-  Shell --> Lab[Lazy-loaded lab]
-  Lab --> Camera[Opt-in hand controls]
 ```
-
-The build generates HTML for each project and main page, with canonical URLs, descriptions and social metadata. React's static prerender API emits complete pages with an increased progressive chunk size so large Suspense sections do not require reveal scripts. Clean-path HTML files and directory indexes keep direct navigation compatible with static hosts. Client navigation uses browser history; old hash links resolve to the corresponding path. Pages hydrate their generated content; legacy fragments and return queries render the selected state instead. No routing dependency or application server is needed. Set `SITE_URL` when building for another domain; the default is the existing preview origin. Project IDs must be unique lowercase slugs; the build rejects invalid IDs before writing page files.
-
-Typed project data is shared by notebook spreads and project pages. Theme tokens have one definition per mode in `src/styles.css`. Original SVG illustrations and the Lab use cream/graphite/rose accents; actual project captures keep their own colors. Screenshots have 480/960/1440px WebP variants, with context-specific image sizes and the original full-resolution captures retained. A new preview without variants still works through its ordinary image URL. The lab and its 3D code load separately from the entry pages, and camera assets remain opt-in.
 
 ## Private project concepts
 
-Optional interface concepts require matching local files at `.private-previews/<project-id>/document.json` and explicit enablement through `VITE_ENABLE_PRIVATE_PREVIEWS=true` or an enabled manifest in that ignored directory. Setting the flag to `false` always disables them. Those files and local environment settings are ignored by this repository. The normal public build and GitHub CI disable this feature and check that private assets do not enter source or output. Authorized protected hosting checkouts may retain their own private files and build setting; changing a site's audience requires reviewing that content first.
+Optional interface concepts need matching local files at `.private-previews/<project-id>/document.json` and explicit enablement through `VITE_ENABLE_PRIVATE_PREVIEWS=true` or an enabled manifest in that ignored directory. Setting the flag to `false` always turns them off. These files are ignored by Git. The public build and GitHub CI turn the feature off and check that private assets stay out of the source and the output.
 
-Concept payloads contain self-contained HTML, fetched as protected JSON and rendered in a script-only sandbox. This avoids hosting-editor script injection into the concept document. The sandbox prevents access to the parent page's DOM. The parent accepts bounded height messages only from the embedded frame, so the concepts can fit the page without a nested vertical scrollbar.
+Concepts are fetched as JSON and rendered in a script-only sandboxed frame with no access to the parent page. The parent accepts bounded height messages from that frame only.
 
 ## Verify
 
@@ -71,28 +50,20 @@ Concept payloads contain self-contained HTML, fetched as protected JSON and rend
 npm run check
 npx playwright install chromium --only-shell
 npm run test:browser
-npm audit
 ```
 
-On Linux, install browser system dependencies with `npx playwright install chromium --with-deps --only-shell`.
+`npm run check` runs lint, unit tests and the production build. If a local `.private-previews` manifest is enabled without its files, build with `VITE_ENABLE_PRIVATE_PREVIEWS=false`. Browser tests start a production preview on port 5178; set `PORTFOLIO_BASE_URL` to test an existing preview instead. On Linux, install browser dependencies with `npx playwright install chromium --with-deps --only-shell`.
 
-Current verification: 24 unit tests and 39 Chromium browser checks pass against the production build, alongside lint and TypeScript. Coverage includes scroll-led illustration movement and project notes, provenance and pinch validation, project reordering, history and reload returns, failed module downloads, ring-label visibility, responsive image selection, clipboard denial, static pages without JavaScript, both themes, automated accessibility, layouts from 320–1440px, permission denial, model startup on a synthetic camera and cleanup after late permission resolution. Real-hand accuracy, device-specific camera behavior, Safari/Firefox and field performance have not been verified.
-
-Browser checks start a production preview automatically after `npm run check`. To use an existing preview on another port, set `PORTFOLIO_BASE_URL` to its local URL when running browser tests. Static-generation checks require a production build rather than the development server.
+Current verification: 6 unit tests and 19 Chromium browser tests pass. They cover the booth countdown and reduced motion, legacy links, visited stamps and return links, automated accessibility in both themes, pages without JavaScript, layouts from 320 to 1440px, image selection and email copying. Safari, Firefox and real phones have not been tested.
 
 ## Edit
 
-- Project content: `src/data.ts`
-- Shared shell and theme: `src/App.tsx`
-- Routes, return context and focus/scroll restoration: `src/routes.ts`, `src/usePortfolioNavigation.tsx`
-- Static HTML, page metadata and editable share artwork: `scripts/prerender.mjs`, `src/page-metadata.ts`, `public/social/portfolio.svg`
-- Shared project actions: `src/ProjectActions.tsx`
-- Introduction and notebook: `src/Notebook.tsx`, `src/notebook.css`
-- Scroll-led project atlas and native SVG emblems: `src/ProjectGallery.tsx`, `src/ProjectEmblem.tsx`, `src/gallery.css`
-- Project pages and original SVG illustrations: `src/ProjectPage.tsx`, `src/ProjectArtwork.tsx`
-- Visual tokens and responsive layouts: `src/styles.css`
-- Lab task and history: `src/Lab.tsx`, `src/evidence.ts`
-- Procedural model: `src/machine-scene.ts`
-- Camera lifecycle and inference: `src/HandControls.tsx`, `src/hand.worker.ts`
+- Project content and screens: `src/data.ts`, images in `public/projects/`
+- Booth and strip cards: `src/Booth.tsx`, `src/booth.css`
+- Project pages and links: `src/ProjectPage.tsx`, `src/ProjectActions.tsx`
+- About and Contact: `src/ProfilePage.tsx`
+- Shell, header and theme: `src/App.tsx`, `src/styles.css`
+- Routes and navigation: `src/routes.ts`, `src/usePortfolioNavigation.tsx`
+- Static HTML and metadata: `scripts/prerender.mjs`, `src/page-metadata.ts`, `public/social/portfolio.svg`
 
-The site builds to `dist/` for static hosting over HTTPS. No server, API keys, accounts, or analytics are required. Hosting-provider metadata, local planning, generated mockups, debug reports, build output, and downloaded runtime assets are excluded from Git. Required font and library notices ship in `public/licenses/`.
+The site builds to `dist/` for static hosting over HTTPS. Font licenses ship in `public/licenses/`.

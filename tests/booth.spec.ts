@@ -74,6 +74,12 @@ test("old gallery, notebook and work links reach the booth or the project", asyn
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "ML engineer",
   );
+  // The Lab was retired; its shared links land on the booth.
+  await page.goto("/lab?from=github-mcp");
+  await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "ML engineer",
+  );
 });
 
 test("a visited project gets a stamp and the back link returns to its strip", async ({

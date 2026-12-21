@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { projects, type Project } from "./data";
 import { Icon } from "./Icon";
-import { PixelBot } from "./Companion";
 import { projectHref } from "./routes";
 import { Stamp, type StampName } from "./Stamp";
 
@@ -278,17 +277,6 @@ export function Booth({
       </section>
 
       <section className="booth-extras page-width" aria-label="More">
-        <a className="extra-card lab-card" href="/lab">
-          <PixelBot growth={visited.size >= 4 ? 2 : visited.size >= 2 ? 1 : 0} />
-          <span>
-            <strong>Play in the Lab</strong>
-            <span>
-              Check a source with my pixel companion, or steer the machine with
-              your hand.
-            </span>
-          </span>
-          <Icon name="arrow" size={20} />
-        </a>
         <a className="extra-card" href="/contact">
           <Stamp name="heart" size={40} />
           <span>

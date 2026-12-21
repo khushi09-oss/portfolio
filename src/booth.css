@@ -194,7 +194,8 @@ p {
   height: 60px;
   border-radius: 50%;
   background: var(--tint);
-  color: var(--ink);
+  /* Tints stay pastel in both themes, so the camera and digits stay plum. */
+  color: #3b2340;
   font: 700 34px/1 var(--pixel);
   border: 3px solid var(--ink);
 }
@@ -475,10 +476,10 @@ p {
   rotate: 6deg;
 }
 
-/* Lab and contact sticker cards. */
+/* The contact sticker card. */
 .booth-extras {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   padding-bottom: 72px;
 }
@@ -505,12 +506,6 @@ p {
   color: var(--muted);
   font-size: 16px;
   line-height: 1.5;
-}
-.extra-card .pixel-bot {
-  width: 56px;
-  height: auto;
-  color: var(--ink);
-  flex: none;
 }
 .extra-card > .stamp {
   color: var(--rose);
@@ -698,6 +693,27 @@ p {
   font-size: 19px;
   line-height: 1.7;
   max-width: 46ch;
+}
+.contact-copy > p + p,
+.contact-address {
+  margin-top: 14px;
+}
+.contact-address .text-button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  font: 700 15px/1 var(--body);
+  transition: background-color 0.16s var(--ease-out), scale 0.16s var(--ease-out);
+}
+.contact-address .text-button:active {
+  scale: 0.97;
+}
+@media (hover: hover) and (pointer: fine) {
+  .contact-address .text-button:hover {
+    background: var(--surface);
+  }
 }
 .experience-list {
   display: grid;
@@ -933,7 +949,6 @@ p {
   color: var(--rose) !important;
 }
 
-/* The Lab in the booth's vocabulary. */
 .button {
   border-radius: 999px;
   border: 2px solid var(--ink);
@@ -949,40 +964,6 @@ p {
   border-color: var(--rose);
   color: var(--button-text);
 }
-.lab-heading h1 {
-  font-size: clamp(40px, 5vw, 68px);
-  letter-spacing: 0;
-}
-.lab-heading .lead {
-  font-size: 19px;
-}
-.lab-workbench,
-.challenge-panel,
-.iteration-panel,
-.hand-panel {
-  border: 3px solid var(--ink) !important;
-  border-radius: 28px !important;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-.machine-caption .live-indicator {
-  font-size: 15px;
-}
-@media (max-width: 780px) {
-  /* Hand controls stack under the machine on phones. */
-  .lab-workbench.with-hands {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  /* Keep the hand-controls label readable instead of icon-only. */
-  .lab-heading > .button {
-    font-size: 15px;
-    gap: 8px;
-    padding-inline: 16px;
-  }
-  .lab-heading .lead {
-    font-size: 17px;
-  }
-}
 
 /* Wide app captures (desktop apps) sit side by side in the booth. */
 .booth-photos.landscape {
@@ -993,25 +974,6 @@ p {
 .booth-photos.landscape .photo:nth-child(2) {
   translate: 0 26px;
 }
-.project-video {
-  margin: 0 0 72px;
-  padding: 14px;
-  position: relative;
-  background:
-    radial-gradient(circle at 3px 3px, rgb(255 255 255 / 55%) 2px, transparent 2.6px) 0 0 / 20px 20px,
-    var(--tint);
-  border: 4px solid var(--ink);
-  border-radius: 30px;
-  box-shadow: var(--shadow);
-}
-.project-video video {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 18px;
-  border: 3px solid #3b2340;
-  background: #1c1512;
-}
 @media (max-width: 640px) {
   .booth-photos.landscape {
     grid-template-columns: minmax(0, 1fr);
@@ -1020,36 +982,11 @@ p {
   .booth-photos.landscape .photo:nth-child(2) {
     translate: 0;
   }
-  .project-video {
-    padding: 8px;
-    border-radius: 22px;
-  }
-}
-.project-video {
-  max-width: 980px;
-  margin-inline: auto;
-}
-/* Machine step buttons stay comfortable to tap at every size. */
-.machine-controls button {
-  min-height: 44px;
 }
 /* Centre shorter (wide) photo sets inside the booth window. */
 .booth-window {
   display: grid;
   align-content: center;
-}
-/* Decision tabs share narrow phones without pushing the page sideways. */
-.iteration-tabs button {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-/* On the narrowest phones the four machine steps form a 2 × 2 grid. */
-@media (max-width: 380px) {
-  .machine-controls {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-  }
 }
 
 /* Hover lifts only where a real pointer hovers; taps on phones never stick. */
