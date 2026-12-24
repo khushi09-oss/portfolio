@@ -3,6 +3,7 @@ import { test, expect } from "@playwright/test";
 test("shared legacy links arrive at the canonical project URL", async ({
   page,
 }) => {
+  await page.addInitScript(() => sessionStorage.setItem("intro-seen", "1"));
   await page.goto("/#project/tiny-town");
   await expect(page).toHaveURL(/\/project\/tiny-town$/);
   await expect(
@@ -30,10 +31,11 @@ test("project pages contain content and unique metadata without JavaScript", asy
       "href",
       /\/project\/tiny-town$/,
     );
-    await page.getByRole("link", { name: "Contact", exact: true }).click();
+    await page.getByRole("link", { name: "About", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "Say hello." }),
+      page.getByRole("heading", { name: "Khushi Sahni", level: 1 }),
     ).toBeVisible();
+    await expect(page.getByText("May to October 2026")).toBeVisible();
   } finally {
     await context.close();
   }

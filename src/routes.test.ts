@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseRoute, projectHref, routeHref } from "./routes";
 
 describe("portfolio routes", () => {
-  it("sends old gallery, notebook and work links to the booth or the project", () => {
+  it("sends old gallery, notebook and work links to the home page or the project", () => {
     expect(parseRoute("")).toMatchObject({ name: "home" });
     expect(parseRoute("/projects")).toMatchObject({ name: "home" });
     expect(parseRoute("#work/tiny-town")).toMatchObject({

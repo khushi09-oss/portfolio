@@ -30,7 +30,7 @@ export function parseRoute(hash: string): Route {
     return { name, project };
   }
   if (id) return { name: "not-found" };
-  // The Lab was retired; its old links land on the booth.
+  // The Lab was retired; its old links land on the home page.
   if (!name || name === "home" || name === "projects" || name === "lab")
     return { name: "home" };
   if (name === "about" || name === "contact") return { name };

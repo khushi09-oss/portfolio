@@ -155,8 +155,11 @@ export function usePortfolioNavigation(initialUrl?: string) {
       new URL(href, location.href).origin !== location.origin
     )
       return;
+    event.preventDefault();
+    navigate(href, anchor);
+  }
+  function navigate(href: string, anchor?: HTMLAnchorElement | null) {
     if (routeKey(parseRoute(href)) === routeKey(route)) {
-      event.preventDefault();
       returning.current = false;
       document
         .querySelector<HTMLElement>("main h1")
@@ -166,7 +169,16 @@ export function usePortfolioNavigation(initialUrl?: string) {
     }
     remember(href, anchor?.id || undefined);
     returning.current = anchor?.hasAttribute("data-return") || false;
-    event.preventDefault();
+    const from = location.pathname;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const animate = Boolean(document.startViewTransition) && !calm;
+    // A case study or the About window grows out of the link that opened it, and shrinks back into it.
+    const named: HTMLElement[] = [];
+    const grow = (el: HTMLElement | null | undefined) => {
+      if (!el || document.querySelector(".cs, .win")) return;
+      el.style.viewTransitionName = "grow";
+      named.push(el);
+    };
     const go = () => {
       history.pushState(
         { portfolioReturns: [...positions.current.values()].slice(-50) },
@@ -175,12 +187,21 @@ export function usePortfolioNavigation(initialUrl?: string) {
       );
       // Render synchronously so a view transition captures the new page.
       flushSync(() => window.dispatchEvent(new PopStateEvent("popstate")));
+      // The old page is captured: a link that stays mounted (the nav's About) must give its name to the new page.
+      named.splice(0).forEach((el) => (el.style.viewTransitionName = ""));
+      if (animate)
+        grow(document.querySelector<HTMLElement>(`[data-grow][href="${CSS.escape(from)}"]`));
     };
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (document.startViewTransition && !calm) document.startViewTransition(go);
-    else go();
+    if (!animate) return go();
+    if (anchor?.hasAttribute("data-grow")) grow(anchor);
+    const transition = document.startViewTransition(go);
+    // A quick second click skips the running transition; that is expected, not an error.
+    transition.ready.catch(() => {});
+    transition.finished
+      .catch(() => {})
+      .finally(() => named.forEach((el) => (el.style.viewTransitionName = "")));
   }
-  return { ...state, route, onLinkCapture };
+  return { ...state, route, onLinkCapture, go: (href: string) => navigate(href) };
 }
 
 export function FocusPage({

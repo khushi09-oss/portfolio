@@ -1,82 +1,78 @@
-import { projects, type Project } from "./data";
-import { Icon } from "./Icon";
-import { BoothPhotos } from "./Booth";
-import { ProjectActions, projectEmail } from "./ProjectActions";
+import { projects, shots, type Project } from "./data";
+import { Laptop, Phone } from "./Devices";
+import { nn, primaryLink } from "./Home";
 import { projectHref } from "./routes";
 import { PrivateProjectPreview } from "./PrivateProjectPreview";
 import { hasPrivatePreview } from "./private-preview";
-import { Stamp } from "./Stamp";
 
-export function ProjectPage({
-  project,
-  night,
-}: {
-  project: Project;
-  night: boolean;
-}) {
-  const concepts = hasPrivatePreview(project.id);
-  const next =
-    projects[(projects.findIndex((item) => item.id === project.id) + 1) % projects.length];
+export function projectEmail(project: Project) {
+  return `mailto:work.khushisahni@gmail.com?subject=${encodeURIComponent(`About ${project.name}`)}`;
+}
+
+/** The case study. Opened from the home page, it grows out of the link that opened it. */
+export function ProjectPage({ project }: { project: Project }) {
+  const i = projects.findIndex((item) => item.id === project.id);
+  const next = projects[(i + 1) % projects.length];
+  const { kind, screens } = shots(project), link = primaryLink(project);
   return (
-    <article className="project-page page-width" data-tint={project.tint}>
-      <a className="back-link" href="/" data-return>
-        <Icon name="arrow" size={16} /> Back to the booth
+    <article className="cs" data-grow>
+      <a className="back" href="/" data-return>
+        All projects
       </a>
-      <header className="project-hero">
-        <div className="project-hero-copy">
-          <h1 tabIndex={-1}>{project.name}</h1>
-          <p className="project-role">
-            <span className="status-sticker">{project.status}</span>
-            {project.role}
-          </p>
-          <p className="project-lede">{project.overview}</p>
-          <ProjectActions project={project} />
-        </div>
-        <div className="booth project-booth" data-tint={project.tint}>
-          <div className="booth-window">
-            <BoothPhotos project={project} night={night} eager />
-          </div>
-        </div>
-      </header>
-      <div className="project-body">
-        <div className="project-copy">
-          <section className="case-section">
-            <h2>What I did</h2>
-            <p className="contribution-lead">{project.contribution}</p>
-          </section>
-          {project.sections.map((section) => (
-            <section className="case-section" key={section.title}>
-              <h2>{section.title}</h2>
-              <p>{section.body}</p>
-            </section>
-          ))}
-        </div>
-        <aside className="project-aside">
-          <div className="sticky-note">
-            <Stamp name="star" size={26} />
-            <h2>The decision</h2>
-            <p>{project.lesson}</p>
-          </div>
-          <h2>Built with</h2>
-          <ul className="stack" aria-label="Tools used">
-            {project.stack.map((tool) => (
-              <li key={tool}>{tool}</li>
-            ))}
-          </ul>
-          <a className="text-link" href={projectEmail(project)}>
-            Ask me about {project.name} <Icon name="diagonal" size={16} />
+      <p className="num">{nn(i)}</p>
+      <h1 tabIndex={-1}>{project.name}</h1>
+      <p className="cs-head">{project.headline}</p>
+      <p className="cs-lede">{project.overview}</p>
+      <div className="acts">
+        {link && (
+          <a className="btn" href={link.href} target="_blank" rel="noreferrer">
+            {link.label}
           </a>
-        </aside>
+        )}
+        {project.demo && project.link && (
+          <a className="link" href={project.link} target="_blank" rel="noreferrer">
+            Code
+          </a>
+        )}
+        <span className="tag">{project.status}</span>
       </div>
-      {concepts && <PrivateProjectPreview id={project.id} />}
+      <div className={`lstage ${kind === "phone" ? "" : "two"}`}>
+        {kind === "phone"
+          ? screens.slice(0, 3).map((s, k) => <Phone screen={s} key={s.src} eager={k === 0} />)
+          : screens.slice(0, 2).map((s, k) => <Laptop screen={s} key={s.src} eager={k === 0} />)}
+      </div>
+      <div className="did">
+        <h2>What I did</h2>
+        <p>{project.contribution}</p>
+        <p className="role">{project.role}</p>
+      </div>
+      <div className="lfacts">
+        {project.sections.map((section) => (
+          <section key={section.title}>
+            <h2>{section.title}</h2>
+            <p>{section.body}</p>
+          </section>
+        ))}
+      </div>
+      <div className="decision">
+        <h2>The decision</h2>
+        <p>{project.lesson}</p>
+      </div>
+      <h2 className="vh">Built with</h2>
+      <ul className="lstack" aria-label="Tools used">
+        {project.stack.map((tool) => (
+          <li key={tool}>{tool}</li>
+        ))}
+      </ul>
+      <a className="link ask" href={projectEmail(project)}>
+        Ask me about {project.name}
+      </a>
+      {hasPrivatePreview(project.id) && <PrivateProjectPreview id={project.id} />}
       {next.id !== project.id && (
-        <a className="next-project" href={projectHref(next.id)} data-tint={next.tint}>
-          <span>
-            <span className="next-label">Next strip</span>
-            <strong>{next.name}</strong>
-            <span>{next.summary}</span>
-          </span>
-          <Icon name="arrow" size={24} />
+        <a className="next" href={projectHref(next.id)}>
+          <small>Next project</small>
+          <b>{next.name}</b>
+          <span>{next.headline}</span>
         </a>
       )}
     </article>

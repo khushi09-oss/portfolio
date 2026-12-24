@@ -1,68 +1,25 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import { FocusPage, usePortfolioNavigation } from "./usePortfolioNavigation";
-import { Icon } from "./Icon";
-import { Booth } from "./Booth";
-import { ProfilePage } from "./ProfilePage";
+import { Home, Rail } from "./Home";
 import { ProjectPage } from "./ProjectPage";
-import { Stamp } from "./Stamp";
-import "./booth.css";
-
-let fallbackNight = false;
-function getNight() {
-  try {
-    return localStorage.getItem("khushi-theme") === "night";
-  } catch {
-    return fallbackNight;
-  }
-}
-
-function subscribeTheme(callback: () => void) {
-  window.addEventListener("storage", callback);
-  window.addEventListener("portfolio-theme", callback);
-  return () => {
-    window.removeEventListener("storage", callback);
-    window.removeEventListener("portfolio-theme", callback);
-  };
-}
+import { AboutPage } from "./AboutPage";
+import { Search } from "./Search";
+import { Sticker } from "./Devices";
+import { MOCHI } from "./art";
+import { routeKey } from "./routes";
+import { startMotion } from "./motion";
 
 export default function App({ initialUrl }: { initialUrl?: string }) {
-  const night = useSyncExternalStore(subscribeTheme, getNight, () => false);
   const navigation = usePortfolioNavigation(initialUrl);
-  const { route, hash, visited: learned } = navigation;
+  const { route, hash } = navigation;
+  const home = route.name === "home", key = routeKey(route);
   useEffect(() => {
-    document.documentElement.dataset.theme = night ? "night" : "day";
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", night ? "#2a1730" : "#ffd9e8");
-  }, [night]);
-  const content = (
-    <main id="main" tabIndex={-1}>
-      {route.name === "home" && <Booth night={night} visited={learned} />}
-      {"project" in route && (
-        <ProjectPage project={route.project} night={night} />
-      )}
-      {(route.name === "about" || route.name === "contact") && (
-        <ProfilePage contact={route.name === "contact"} />
-      )}
-      {route.name === "not-found" && (
-        <section className="missing-page page-width">
-          <Stamp name="cloud" size={72} />
-          <h1 tabIndex={-1}>This strip got lost.</h1>
-          <p>There’s no page at this address.</p>
-          <div className="booth-actions">
-            <a className="sticker-button" href="/">
-              Back to the booth <Icon name="arrow" size={18} />
-            </a>
-            <a className="text-link" href="/contact">
-              Tell me what you were looking for
-            </a>
-          </div>
-        </section>
-      )}
-    </main>
-  );
+    // index.html marks a first visit to the home page, so the name intro can play once.
+    const intro = home && document.documentElement.classList.contains("intro-wait");
+    return startMotion(home, intro);
+  }, [home, key]);
   return (
-    <div className="portfolio-shell" onClickCapture={navigation.onLinkCapture}>
+    <div className={`shell${home ? " is-home" : ""}`} onClickCapture={navigation.onLinkCapture}>
       <a
         className="skip-link"
         href="#main"
@@ -73,70 +30,69 @@ export default function App({ initialUrl }: { initialUrl?: string }) {
       >
         Skip to content
       </a>
-      <header className="site-header">
-        <div className="page-width site-header-inner">
-        <a className="wordmark" href="/">
-          <Stamp name="heart" size={18} />
-          khushi sahni
-        </a>
-        <nav aria-label="Main navigation">
-          <a
-            href="/"
-            aria-current={
-              route.name === "home" || "project" in route ? "page" : undefined
-            }
-          >
-            Work
+      <nav className="nav" aria-label="Main navigation">
+        <div className="chips" id="markChip">
+          <a className="mark" href="/" id="mark" aria-current={home ? "page" : undefined}>
+            Khushi Sahni
           </a>
-          <a
-            href="/about"
-            aria-current={route.name === "about" ? "page" : undefined}
-          >
+        </div>
+        <div className="chips">
+          <a href="/about" data-grow aria-current={route.name === "about" ? "page" : undefined}>
             About
           </a>
-          <a
-            href="/contact"
-            aria-current={route.name === "contact" ? "page" : undefined}
-          >
-            Contact
-          </a>
-        </nav>
-        <button
-          className="theme-toggle"
-          aria-label={night ? "Switch to day mode" : "Switch to night mode"}
-          aria-pressed={night}
-          onClick={() => {
-            fallbackNight = !night;
-            try {
-              localStorage.setItem("khushi-theme", !night ? "night" : "day");
-            } catch {
-              /* Theme storage is optional. */
-            }
-            window.dispatchEvent(new Event("portfolio-theme"));
-          }}
-        >
-          <Icon name="sun" size={16} />
-          <Icon name="moon" size={16} />
-          <span className="toggle-thumb" />
-        </button>
+          <Search go={navigation.go} home={home} />
         </div>
-      </header>
+      </nav>
       <FocusPage hash={hash} position={navigation.position}>
-        {content}
+        <main id="main" tabIndex={-1}>
+          {home && <Home />}
+          {"project" in route && <ProjectPage project={route.project} />}
+          {(route.name === "about" || route.name === "contact") && <AboutPage contact={route.name === "contact"} />}
+          {route.name === "not-found" && (
+            <section className="missing dots">
+              <h1 tabIndex={-1}>Nothing lives here.</h1>
+              <p>There’s no page at this address.</p>
+              <div className="acts">
+                <a className="btn" href="/">
+                  See the projects
+                </a>
+                <a className="link" href="/contact">
+                  Tell me what you were looking for
+                </a>
+              </div>
+            </section>
+          )}
+        </main>
       </FocusPage>
-      <footer className="site-footer page-width">
-        <span>© {new Date().getFullYear()} Khushi Sahni</span>
-        <a
-          href="https://github.com/khushi09-oss"
-          target="_blank"
-          rel="noreferrer"
-        >
-          GitHub <Icon name="diagonal" size={13} />
-        </a>
-        <a href="/contact">
-          Get in touch <Icon name="diagonal" size={13} />
-        </a>
+      <footer className="say dots" id="contact">
+        <div className="foot">
+          <h2>Say hi</h2>
+          <p>work.khushisahni@gmail.com</p>
+          <div className="acts">
+            <a className="btn" href="mailto:work.khushisahni@gmail.com">
+              Email me
+            </a>
+            <a className="link" href="https://github.com/khushi09-oss" target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+            <a className="link" href="https://www.linkedin.com/in/khushi-sahni" target="_blank" rel="noreferrer">
+              LinkedIn
+            </a>
+          </div>
+          <p className="fine">
+            © {new Date().getFullYear()} Khushi Sahni. Fonts:{" "}
+            <a href="/licenses/inter.txt" target="_blank" rel="noreferrer">Inter</a> and <a href="/licenses/fraunces.txt" target="_blank" rel="noreferrer">Fraunces</a>, SIL Open Font
+            License.
+          </p>
+        </div>
+        <Sticker art="star" className="f1" tilt={-12} />
+        <Sticker art="heart" className="f2" tilt={8} />
       </footer>
+      {home && <Rail />}
+      <div className="mochi" id="mochi" aria-hidden="true">
+        <button className="bubble" id="bubble" tabIndex={-1} />
+        <span dangerouslySetInnerHTML={{ __html: MOCHI }} />
+      </div>
     </div>
   );
 }
