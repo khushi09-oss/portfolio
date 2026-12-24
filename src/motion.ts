@@ -3,7 +3,8 @@
 import { TRACE } from "./art";
 
 type Pt = { x: number; y: number };
-type Waypoint = { at: () => Pt; arrive?: () => void; wait?: number };
+// hold: stay here until scrolling moves Mochi on, instead of walking to the next waypoint.
+type Waypoint = { at: () => Pt; arrive?: () => void; wait?: number; hold?: boolean };
 type Hop = { t0: number; x0: number; y0: number; dur: number; h: number; quiet?: boolean };
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
@@ -55,12 +56,16 @@ export function startMotion(home: boolean, runIntro: boolean) {
       const swap = reduceMotion ? 1 : clamp((e1 - 0.9) / 0.1);
       nameEl.style.opacity = String(1 - swap);
       markChip.style.opacity = String(swap);
-      lede.style.top = (p < 0.3 ? n.bottom + Math.min(H * 0.05, 36) : Math.max(110, H * 0.26)) + "px";
+      // On phones the lede sits lower, so the stickers above it have room.
+      const narrow = W < 834, ledeTop = Math.max(narrow ? 176 : 110, H * 0.26);
+      lede.style.top = (p < 0.3 ? n.bottom + Math.min(H * 0.05, 36) : ledeTop) + "px";
       lede.style.opacity = String(p < 0.3 ? clamp(1 - p * 5) : clamp((p - 0.38) * 5));
       cue.style.opacity = String(clamp(1 - p * 6));
-      const narrow = W < 834, cols = narrow ? 3 : 6, gap = narrow ? 10 : 16, g = nameEl.offsetLeft;
-      const tw = Math.min(210, (W - 2 * g - gap * (cols - 1)) / cols), th = tw * (narrow ? 1.3 : 0.66);
-      const top0 = Math.max(H * 0.45, Math.max(110, H * 0.26) + 90);
+      const cols = narrow ? 3 : 6, rows = 6 / cols, gap = narrow ? 10 : 16, g = nameEl.offsetLeft, ratio = narrow ? 1.3 : 0.66;
+      const top0 = Math.max(H * 0.45, ledeTop + 90);
+      // As wide as the row allows, but every row and its label must fit above the bottom edge.
+      const tw = Math.min(210, (W - 2 * g - gap * (cols - 1)) / cols, (H - top0 - 24 - rows * (gap + 34)) / rows / ratio);
+      const th = tw * ratio;
       tiles.forEach((t, i) => {
         t.style.width = tw + "px";
         t.style.height = th + "px";
@@ -96,7 +101,8 @@ export function startMotion(home: boolean, runIntro: boolean) {
     queued = true;
     frame(() => { queued = false; layout(); });
   };
-  addEventListener("scroll", req, sig);
+  // Capture, so scrolling inside the About window moves Mochi too.
+  addEventListener("scroll", req, { ...sig, capture: true });
   addEventListener("resize", req, sig);
   cleanups.push(() => {
     markChip.style.opacity = "";
@@ -189,11 +195,15 @@ export function startMotion(home: boolean, runIntro: boolean) {
   const SECS: HTMLElement[] = home ? [hero!, ...$$(".ch"), footer] : [main, footer];
   let mKey: string | null = null, route: Waypoint[] = [], wi = 0, hop: Hop | null = null, moRaf = 0;
   let nextT = 0, lastY = scrollY, lookT = 0, speed = 0, bubAct: (() => void) | null = null;
-  let orb: { t0: number; dur: number; rx: number; ry: number } | null = null, napping = false;
+  let orb: { t0: number; dur: number; rx: number; ry: number } | null = null, napping = false, parked = false;
   let fx: number[] = [];
   const later = (f: () => void, ms: number) => fx.push(after(f, ms));
   const PROPS = ["book", "can", "jug", "drip", "peek", "wave", "tap"];
-  const fit = (x: number, y: number) => ({ x: clamp(x, 40, innerWidth - 40), y: clamp(y, 100, innerHeight - 16) });
+  const fit = (x: number, y: number) => ({ x: clamp(x, 40, innerWidth - 40), y });
+  // A perch counts when Mochi standing on it is clear of the nav and above the bottom edge.
+  const inView = (p: Pt) => p.y > 124 && p.y < innerHeight - 12;
+  // With nothing on screen to stand on, it waits in the bottom corner instead of over the text.
+  const park = (): Pt => ({ x: innerWidth - 40, y: innerHeight - (innerWidth < 834 ? 86 : 16) });
   const on = (el: Element, { fx: ax = 0.5, fy = 0, dx = 0, dy = 3 } = {}) => () => {
     const r = el.getBoundingClientRect();
     return fit(r.left + r.width * ax + dx, r.top + r.height * fy + dy);
@@ -203,11 +213,13 @@ export function startMotion(home: boolean, runIntro: boolean) {
     const range = document.createRange();
     range.selectNodeContents(el);
     const rs = range.getClientRects(), r = rs[0] || el.getBoundingClientRect();
-    return fit(Math.min(r.right + 46, innerWidth - 40), r.top + r.height * 0.15);
+    // No room beside the line: sit on its last word instead of over the words.
+    if (r.right + 46 > innerWidth - 36) return fit(r.right - 30, r.top + 4);
+    return fit(r.right + 46, r.top + r.height * 0.15);
   };
   function current() {
     const c = innerHeight * 0.5;
-    return SECS.find((sec) => { const r = sec.getBoundingClientRect(); return r.top <= c && r.bottom > c; }) || SECS[0];
+    return SECS.find((sec) => { const r = sec.getBoundingClientRect(); return r.top <= c && r.bottom > c; }) || SECS[SECS.length - 1];
   }
   function say(text: string, act: () => void) { bub.textContent = text; bubAct = act; bub.classList.add("on"); }
   function hush() { bub.classList.remove("on"); bubAct = null; }
@@ -271,17 +283,18 @@ export function startMotion(home: boolean, runIntro: boolean) {
   }
   function routeFor(sec: HTMLElement): Waypoint[] {
     if (sec === footer) {
-      const btn = $("footer.say .btn")!;
-      return [
-        { at: on($("footer.say h2")!, { fx: 1, fy: 0.92, dx: 52, dy: 0 }), arrive: () => replay(mo, "wave"), wait: 1800 },
-        { at: on(btn), arrive: () => say("say hi!", () => btn.click()) },
-      ];
+      const btn = $("footer.say .btn")!, hi = () => say("say hi!", () => btn.click());
+      const besideHead = onText($("footer.say h2")!);
+      // It asks from beside the heading, where its bubble covers no text.
+      return [{ at: besideHead, arrive: () => { replay(mo, "wave"); later(hi, 900); } }];
     }
     if (!home) {
-      const h1 = $("main h1");
-      return [{ at: h1 ? onText(h1) : on(main), arrive: () => replay(mo, "wave") }];
+      // A case study or a note: it walks down the page from heading to heading as you read.
+      const heads = $$("main h1, main h2:not(.vh), main .next b").filter((h) => h.offsetParent);
+      if (!heads.length) return [{ at: on(main), hold: true }];
+      return heads.map((h, i) => ({ at: onText(h), arrive: i ? undefined : () => replay(mo, "wave"), hold: true }));
     }
-    if (sec === hero) return heroP < 0.3 ? [{ at: on(nameEl!, { fx: 0.93, fy: 0.13, dy: 0 }) }] : [{ at: on(lede!, { fx: 0, dx: 64, dy: 2 }) }];
+    if (sec === hero) return heroP < 0.3 ? [{ at: on(nameEl!, { fx: 0.93, fy: 0.13, dy: 0 }) }] : [{ at: on(lede!, { fx: 0, dx: innerWidth < 834 ? 110 : 64, dy: 2 }) }];
     const st = $(".stk.main", sec)!, dev = $(".phone.c, .laptop.main", sec)!, how = $(".how", sec)!, tr = TRICK[sec.id];
     return [
       { at: on(st, { fy: 0.1 }), arrive: () => {
@@ -290,7 +303,11 @@ export function startMotion(home: boolean, runIntro: boolean) {
         if (tr) later(() => tr.run(sec, st), first ? 300 : 0);
       }, wait: 300 + (tr?.wait ?? 0) },
       { at: on($(".lid", dev) || dev, { fx: 0.78 }), arrive: () => play(dev), wait: 2800 },
-      { at: on(how, { dy: 1 }), arrive: () => say("peek inside?", () => how.click()) },
+      // Just under the end of the button row, so its bubble lands in the row's empty end, not on the text above.
+      { at: () => {
+        const row = how.parentElement!.getBoundingClientRect(), last = how.parentElement!.lastElementChild!.getBoundingClientRect();
+        return fit(Math.min(last.right + 56, innerWidth - 44), row.bottom + 58);
+      }, arrive: () => say("peek inside?", () => how.click()) },
     ];
   }
   function go(i: number, now = performance.now()) {
@@ -300,18 +317,31 @@ export function startMotion(home: boolean, runIntro: boolean) {
     moSvg.style.opacity = "";
     mo.classList.remove("peek");
     if (napping) { napping = false; mo.classList.remove("nap", "yawn"); }
-    const a = route[i].at(), d = Math.hypot(a.x - mX, a.y - mY);
-    if (reduceMotion || d < 2) return arrive();
-    hop = { t0: now, x0: mX, y0: mY, dur: 1000 * clamp(d / 1500, 0.36, 0.7) * (speed > 40 ? 0.65 : 1), h: 30 + Math.min(d * 0.22, 130) };
+    // Parked in the corner it does nothing; the waypoint's trick waits until its perch is on screen.
+    parked = !inView(route[i].at());
+    const a = target(i), d = Math.hypot(a.x - mX, a.y - mY);
+    if (reduceMotion || d < 2) return parked ? undefined : arrive();
+    hop = { t0: now, x0: mX, y0: mY, dur: 1000 * clamp(d / 1500, 0.36, 0.7) * (speed > 40 ? 0.65 : 1), h: 30 + Math.min(d * 0.22, 130), quiet: parked };
     moLater();
   }
   function arrive() {
     clearTimeout(nextT);
     const w = route[wi];
     w.arrive?.();
-    if (wi + 1 < route.length) nextT = after(() => go(wi + 1), w.wait ?? 0);
+    if (!w.hold && wi + 1 < route.length) nextT = after(() => go(wi + 1), w.wait ?? 0);
   }
   const moLater = () => { if (!moRaf) moRaf = frame((t) => { moRaf = 0; moUpdate(t); }); };
+  // Where waypoint i is now, or the parking corner when it has scrolled away.
+  const target = (i: number) => { const a = route[i].at(); return inView(a) ? a : park(); };
+  // The waypoint on screen nearest the middle; the first one when none is on screen.
+  function closest() {
+    let best = 0, bd = Infinity;
+    route.forEach((w, i) => {
+      const p = w.at(), d = Math.abs(p.y - innerHeight * 0.45);
+      if (inView(p) && d < bd) { bd = d; best = i; }
+    });
+    return best;
+  }
   function moUpdate(now = performance.now()) {
     if (!started) return;
     const sec = current(), key = sec === hero ? (heroP < 0.3 ? "name" : "lede") : sec === footer ? "foot" : sec.id || "page";
@@ -323,9 +353,20 @@ export function startMotion(home: boolean, runIntro: boolean) {
       mo.classList.remove(...PROPS);
       $$(".stage.push").forEach((s) => s.classList.remove("push"));
       route = routeFor(sec);
-      go(0, now);
+      // Start at the first perch on screen, in route order; a skipped sticker still goes on.
+      const first = Math.max(0, route.findIndex((w) => inView(w.at())));
+      if (first > 0) $(".stk.main", sec)?.classList.add("placed");
+      go(first, now);
+    } else if (!hop && !orb) {
+      // Its perch scrolled away: hop to the nearest one still on screen, or park, rather than float over text.
+      // When the perch comes back, it hops back to it.
+      if (!inView(route[wi].at())) {
+        const j = closest();
+        if (j !== wi && inView(route[j].at())) go(j, now);
+        else if (!parked) go(wi, now);
+      } else if (parked) go(wi, now);
     }
-    const a = route[wi].at();
+    const a = target(wi);
     let x = a.x, y = a.y, sx = 1, sy = 1, tilt = 0;
     if (orb && !hop) {
       const t = (now - orb.t0) / orb.dur, th = t * 2 * Math.PI;

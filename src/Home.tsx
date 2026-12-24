@@ -81,7 +81,7 @@ export function Home() {
           <div className="tiles" aria-hidden="true">
             {projects.map((p, i) => (
               <div className="tile" key={p.id}>
-                <img src={shots(p).screens[0].src} alt="" loading="lazy" decoding="async" />
+                <img src={shots(p).screens[0].src} alt="" loading="eager" decoding="async" />
                 <span>
                   <b>{nn(i)}</b>
                   {p.name}
