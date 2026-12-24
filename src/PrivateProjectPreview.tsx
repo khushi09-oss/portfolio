@@ -38,7 +38,6 @@ export function PrivateProjectPreview({ id }: { id: string }) {
       className="private-project-concepts"
       aria-labelledby="concepts-title"
     >
-      <p className="eyebrow">DESIGN CONCEPTS</p>
       <h2 id="concepts-title" tabIndex={-1}>
         Interface concepts
       </h2>

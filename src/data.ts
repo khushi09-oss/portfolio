@@ -10,6 +10,10 @@ export type Screen = {
 export type Project = {
   id: string;
   name: string;
+  /** The chapter headline on the home page. */
+  headline: string;
+  /** One sentence under the headline. */
+  tagline: string;
   summary: string;
   overview: string;
   contribution: string;
@@ -21,7 +25,7 @@ export type Project = {
   demo?: string;
   status: string;
   tint: "pink" | "lilac" | "mint" | "butter" | "sky" | "peach";
-  /** Captures of the real app, shown as booth photos (phone or wide). */
+  /** Captures of the real app, shown on phone or laptop frames. */
   screens?: Screen[];
   // The strip card's thumbnail on the home page, when it isn't the first screen.
   cover?: Screen;
@@ -67,6 +71,9 @@ export const projects: Project[] = [
   {
     id: "journal-corner",
     name: "Journal Corner",
+    headline: "Write every day. Keep it to yourself.",
+    tagline:
+      "A daily journal that earns a star for every entry. Entries stay on your phone unless you turn on encrypted sync.",
     tint: "pink",
     summary:
       "A daily journal for your phone’s home screen: one question a day, and every entry lights a star.",
@@ -118,6 +125,9 @@ export const projects: Project[] = [
   {
     id: "hapaxy",
     name: "hapaxy",
+    headline: "The rarer the answer, the better the stamp.",
+    tagline:
+      "Ten questions a day. Answers are checked on the server, and the limit holds when everyone taps at once.",
     tint: "lilac",
     summary:
       "Small communities and ten quick questions a day. The rarer your answer, the better the stamp.",
@@ -134,25 +144,25 @@ export const projects: Project[] = [
         "hapaxy-question",
         "today’s question",
         "hapaxy's question screen: 'Name an animal that would be terrible at keeping secrets', with the answer quokka typed in. Demo data.",
-        1122,
+        1132,
       ),
       phone(
         "hapaxy-reveal",
         "the reveal",
         "hapaxy's reveal screen: the answer Quokka marked Singular, plus 150 points, with a stamp. Demo data.",
-        1122,
+        1132,
       ),
       phone(
         "hapaxy-stamp",
         "a rare answer",
         "hapaxy's stamp moment on a red burst: 'almost nobody would say quokka'. Demo data.",
-        1122,
+        1132,
       ),
       phone(
         "hapaxy-home",
         "home",
         "hapaxy's home screen with a streak tracker, the day's question and the person's communities. Demo data.",
-        1122,
+        1132,
       ),
     ],
     sections: [
@@ -175,6 +185,9 @@ export const projects: Project[] = [
   {
     id: "tiny-town",
     name: "Tiny Town",
+    headline: "Thirty people. One day. Follow anyone.",
+    tagline:
+      "A Python simulation records the day. A separate replay lets you walk through it.",
     tint: "mint",
     preview: {
       src: "/projects/tiny-town-day.png",
@@ -216,6 +229,9 @@ export const projects: Project[] = [
   {
     id: "github-mcp",
     name: "GitHub MCP",
+    headline: "Let an assistant read a repo. One commit at a time.",
+    tagline:
+      "Read-only tools that pin every file an assistant reads to the same commit.",
     tint: "butter",
     cover: wide("github-mcp-cover", "", ""),
     screens: [
@@ -264,6 +280,9 @@ export const projects: Project[] = [
   {
     id: "galilearn",
     name: "GaliLearn",
+    headline: "Machine learning, mapped as planets.",
+    tagline:
+      "See what to learn first. Grading stays on the server.",
     tint: "sky",
     screens: [
       wide(
@@ -305,6 +324,9 @@ export const projects: Project[] = [
   {
     id: "inkfield",
     name: "Inkfield",
+    headline: "Fields out of invoices. Rules first.",
+    tagline:
+      "A schema says what to pull out. A model helps only when you ask it to.",
     tint: "peach",
     screens: [
       wide(
@@ -331,7 +353,7 @@ export const projects: Project[] = [
       "I’m building the API, the worker and the web page: versioned schemas, uploads, PDF text reading, rule-based invoice fields and an optional Gemini fallback.",
     role: "Personal project",
     stack: ["Python", "FastAPI", "PostgreSQL", "React"],
-    status: "Open source · early",
+    status: "Open source, early",
     link: "https://github.com/khushi09-oss/inkfield",
     sections: [
       {
@@ -351,3 +373,22 @@ export const projects: Project[] = [
       "Rules fill fields first; a language model is called only for what they miss, and only when someone asks.",
   },
 ];
+
+/** The screens a project shows on the home page and its case study: phone captures, or wide ones in a laptop. */
+export function shots(project: Project): { kind: "phone" | "laptop"; screens: Screen[] } {
+  if (project.screens?.length)
+    return {
+      kind: project.screens[0].width < 1000 ? "phone" : "laptop",
+      screens: project.screens,
+    };
+  const preview = project.preview!;
+  const sizes = (name: string) =>
+    `/projects/${name}-480.webp 480w, /projects/${name}-960.webp 960w, /projects/${name}-1440.webp 1440w`;
+  return {
+    kind: "laptop",
+    screens: [
+      { src: "/projects/tiny-town-day-1440.webp", srcSet: sizes("tiny-town-day"), alt: preview.alt, caption: "day", width: 1440, height: 900 },
+      { src: "/projects/tiny-town-night-1440.webp", srcSet: sizes("tiny-town-night"), alt: "Tiny Town's pixel village at night", caption: "night", width: 1440, height: 900 },
+    ],
+  };
+}
